@@ -77,6 +77,7 @@ export function createPlayer(options: PlayerOptions): Player {
     mount,
     theme: config.presentation,
     characters: story.characters,
+    textSpeed: config.textSpeed,
     onAdvance: advance,
     onChoose: choose,
   });

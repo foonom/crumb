@@ -28,7 +28,12 @@ function makeStory() {
 function setup() {
   const mount = document.createElement('div');
   document.body.append(mount);
-  const player = createPlayer({ story: makeStory(), mount, seed: 3 });
+  const player = createPlayer({
+    story: makeStory(),
+    mount,
+    seed: 3,
+    config: { textSpeed: 'instant' },
+  });
   return { mount, player };
 }
 

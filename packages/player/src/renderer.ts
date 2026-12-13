@@ -5,7 +5,11 @@ import type {
   PresentedChoiceOption,
   SessionSnapshot,
   StageState,
+  TextSpeed,
 } from '@crumb/core';
+
+import { createChoices } from './ui/choices';
+import { createDialogue } from './ui/dialogue';
 
 export interface RendererHandlers {
   onAdvance(): void;
@@ -16,6 +20,7 @@ export interface RendererOptions extends RendererHandlers {
   mount: HTMLElement;
   theme: 'vn' | 'reader';
   characters?: Record<string, CharacterDef>;
+  textSpeed?: TextSpeed;
 }
 
 /**
@@ -58,6 +63,18 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   const { mount, theme, characters = {} } = options;
   let destroyed = false;
 
+  const dialogueView = createDialogue({
+    characters,
+    ...(options.textSpeed === undefined ? {} : { textSpeed: options.textSpeed }),
+  });
+  const dialogue = dialogueView.element;
+  const choicesView = createChoices({
+    onChoose(index) {
+      options.onChoose(index);
+    },
+  });
+  const choices = choicesView.element;
+
   const root = element('div', 'crumb-player');
   root.dataset.crumbRoot = 'true';
   root.dataset.theme = theme;
@@ -71,26 +88,6 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   stage.append(stageBackground, stageSpritesLayer);
 
   const content = element('div', 'crumb-content');
-
-  const dialogue = element('section', 'crumb-dialogue');
-  dialogue.dataset.crumbDialogue = 'true';
-  dialogue.setAttribute('aria-live', 'polite');
-  dialogue.setAttribute('aria-atomic', 'true');
-  const speaker = element('span', 'crumb-speaker');
-  speaker.dataset.crumbSpeaker = 'true';
-  speaker.hidden = true;
-  const text = element('p', 'crumb-text');
-  text.dataset.crumbText = 'true';
-  const ending = element('p', 'crumb-ending');
-  ending.dataset.crumbEnding = 'true';
-  ending.hidden = true;
-  dialogue.append(speaker, text, ending);
-
-  const choices = element('div', 'crumb-choices');
-  choices.dataset.crumbChoices = 'true';
-  choices.setAttribute('role', 'group');
-  choices.setAttribute('aria-label', 'Choices');
-  choices.hidden = true;
 
   const backlog = element('section', 'crumb-backlog');
   backlog.dataset.crumbBacklog = 'true';
@@ -114,62 +111,30 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   mount.dataset.crumbMounted = 'true';
 
   function advanceClick(): void {
-    if (!destroyed) {
-      options.onAdvance();
-    }
-  }
-
-  function choicesClick(event: Event): void {
     if (destroyed) {
       return;
     }
-    const target = event.target;
-    if (!(target instanceof Element)) {
+    if (dialogueView.completeReveal()) {
       return;
     }
-    const button = target.closest<HTMLButtonElement>('[data-choice-index]');
-    if (!button || button.disabled) {
-      return;
-    }
-    options.onChoose(Number(button.dataset.choiceIndex));
+    options.onAdvance();
   }
 
   advance.addEventListener('click', advanceClick);
-  choices.addEventListener('click', choicesClick);
 
   function clearChoices(): void {
-    choices.replaceChildren();
-    choices.hidden = true;
+    choicesView.clear();
   }
 
   function renderChoices(choiceOptions: readonly PresentedChoiceOption[]): void {
-    clearChoices();
-    if (choiceOptions.length === 0) {
-      return;
-    }
-    for (const [index, option] of choiceOptions.entries()) {
-      const button = element('button', 'crumb-choice');
-      button.type = 'button';
-      button.dataset.choiceIndex = String(index);
-      button.textContent = option.text;
-      if (option.disabled) {
-        button.disabled = true;
-        button.setAttribute('aria-disabled', 'true');
-      }
-      choices.append(button);
-    }
-    choices.hidden = false;
+    choicesView.render(choiceOptions);
   }
 
   function renderPresentation(presentation: Presentation | null): void {
-    ending.hidden = true;
-    ending.textContent = '';
-    text.textContent = '';
-    speaker.textContent = '';
-    speaker.hidden = true;
     clearChoices();
     advance.hidden = false;
     delete root.dataset.ending;
+    dialogueView.render(presentation);
 
     if (presentation === null) {
       root.dataset.kind = 'idle';
@@ -177,31 +142,15 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     }
 
     root.dataset.kind = presentation.kind;
-    if (presentation.kind === 'narrate') {
-      text.textContent = presentation.text;
-      return;
-    }
-    if (presentation.kind === 'say') {
-      const character = characters[presentation.speaker];
-      speaker.textContent = character?.name ?? presentation.speaker;
-      speaker.hidden = false;
-      text.textContent = presentation.text;
-      return;
-    }
     if (presentation.kind === 'choice') {
       advance.hidden = true;
       renderChoices(presentation.options);
       return;
     }
-    if (presentation.kind === 'component') {
-      text.textContent = `[${presentation.name}]`;
-      return;
+    if (presentation.kind === 'end') {
+      advance.hidden = true;
+      root.dataset.ending = presentation.endingId;
     }
-    text.textContent = 'The End';
-    ending.textContent = presentation.endingId;
-    ending.hidden = false;
-    advance.hidden = true;
-    root.dataset.ending = presentation.endingId;
   }
 
   function renderStage(stageState: StageState): void {
@@ -260,7 +209,8 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     }
     destroyed = true;
     advance.removeEventListener('click', advanceClick);
-    choices.removeEventListener('click', choicesClick);
+    dialogueView.destroy();
+    choicesView.destroy();
     closeModal();
     root.remove();
     delete mount.dataset.crumbMounted;
