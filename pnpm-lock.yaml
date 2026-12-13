@@ -222,7 +222,11 @@ importers:
 
   packages/player: {}
 
-  packages/testing: {}
+  packages/testing:
+    dependencies:
+      '@crumb/core':
+        specifier: workspace:*
+        version: link:../core
 
 packages:
 

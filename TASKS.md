@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M1 — Core runtime
-- **Task:** 1.9 — Headless renderer and transcript tests (next)
-- **Next:** M2 player shell
+- **Task:** 2.1 — Player shell and renderer boundary (next)
+- **Next:** 2.2 text, dialogue, and choices
 
 ## Status legend
 
@@ -34,7 +34,7 @@ Update this file at the end of every task, before committing.
 - [x] **1.6 Seeded RNG** — deterministic `random`/`chance`, save/restore
 - [x] **1.7 Save and load** — schema, validation, round-trip, load-at-choice
 - [x] **1.8 Choice timeline and rewind** — snapshots, truncation, cap, `rewind: "off"`
-- [ ] **1.9 Headless renderer and transcript tests** — `runTranscript`, `testStory`
+- [x] **1.9 Headless renderer and transcript tests** — `runTranscript`, `testStory`
 
 ## M2 — Player and inspector
 
@@ -92,6 +92,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 1.2–1.6 | Session loop with flat `if` lowering, stage state, handlers, choice filtering/effects via hidden scenes, backlog/visited/progress caps, and deterministic RNG. |
 | 2026-12-13 | 1.7 | Versioned save schema, structural validation with `CRB102`, JSON round-trip, load-at-choice, and memory save store. |
 | 2026-12-13 | 1.8 | Choice snapshots, truncating rewind, timeline cap, `rewind: "off"`, and rewind/load matrix coverage. |
+| 2026-12-13 | 1.9 | Headless renderer with auto-advanced text, transcript parser (`expect`/`choose`/`set`/`save`/`load`/`rewind`), precise failure reports, and `testStory`; testing now references core via workspace project references. |
 
 ## Working agreements
 
