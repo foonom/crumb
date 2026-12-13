@@ -8,6 +8,7 @@ import type {
   TextSpeed,
 } from '@crumb/core';
 
+import { createStage } from './stage/stage';
 import { createChoices } from './ui/choices';
 import { createDialogue } from './ui/dialogue';
 
@@ -50,15 +51,6 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function stageSprites(stage: StageState): string {
-  return Object.entries(stage.sprites)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([character, sprite]) =>
-      [character, sprite.position, sprite.expression].filter(Boolean).join(':'),
-    )
-    .join(',');
-}
-
 export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   const { mount, theme, characters = {} } = options;
   let destroyed = false;
@@ -80,12 +72,8 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   root.dataset.theme = theme;
   root.dataset.kind = 'idle';
 
-  const stage = element('div', 'crumb-stage');
-  stage.dataset.crumbStage = 'true';
-  stage.setAttribute('aria-hidden', 'true');
-  const stageBackground = element('div', 'crumb-stage-background');
-  const stageSpritesLayer = element('div', 'crumb-stage-sprites');
-  stage.append(stageBackground, stageSpritesLayer);
+  const stageView = createStage({ theme });
+  const stage = stageView.element;
 
   const content = element('div', 'crumb-content');
 
@@ -154,22 +142,7 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   }
 
   function renderStage(stageState: StageState): void {
-    stage.dataset.background = stageState.background ?? '';
-    stage.dataset.music = stageState.music?.asset ?? '';
-    stage.dataset.musicLoop = stageState.music?.loop ? 'true' : 'false';
-    stage.dataset.sprites = stageSprites(stageState);
-    stageBackground.dataset.asset = stageState.background ?? '';
-    stageSpritesLayer.replaceChildren(
-      ...Object.entries(stageState.sprites).map(([character, sprite]) => {
-        const node = element('div', 'crumb-sprite');
-        node.dataset.character = character;
-        node.dataset.position = sprite.position;
-        if (sprite.expression) {
-          node.dataset.expression = sprite.expression;
-        }
-        return node;
-      }),
-    );
+    stageView.render(stageState);
   }
 
   function renderBacklog(entries: readonly BacklogEntry[]): void {
@@ -211,6 +184,7 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     advance.removeEventListener('click', advanceClick);
     dialogueView.destroy();
     choicesView.destroy();
+    stageView.destroy();
     closeModal();
     root.remove();
     delete mount.dataset.crumbMounted;

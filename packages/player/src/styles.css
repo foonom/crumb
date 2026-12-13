@@ -64,6 +64,9 @@
   border-radius: 999px 999px 18px 18px;
   background: linear-gradient(180deg, rgb(231 235 239 / 22%), rgb(20 36 48 / 55%));
   opacity: 0.85;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
 }
 
 .crumb-sprite[data-position="left"] {
@@ -207,6 +210,15 @@
   opacity: 0.15;
 }
 
+.crumb-player[data-theme="reader"] .crumb-stage-sprites {
+  display: none;
+}
+
+.crumb-stage[data-motion="reduced"] .crumb-stage-background,
+.crumb-stage[data-motion="reduced"] .crumb-sprite {
+  transition: none;
+}
+
 .crumb-player[data-theme="reader"] .crumb-dialogue {
   border-color: rgb(23 35 42 / 20%);
   background: rgb(255 252 245 / 94%);
@@ -225,7 +237,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crumb-stage-background {
+  .crumb-stage-background,
+  .crumb-sprite {
     transition: none;
   }
 }
