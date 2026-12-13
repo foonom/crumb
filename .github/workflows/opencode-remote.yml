@@ -49,26 +49,25 @@ jobs:
           ln -s "$PROJECT_DIR" "$GITHUB_WORKSPACE"
           cd "$PROJECT_DIR"
 
-          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          git_auth() {
-            git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" "$@"
-          }
-
           git config user.name "opencode-bot[bot]"
           git config user.email "opencode-bot[bot]@users.noreply.github.com"
 
-          if git_auth ls-remote --exit-code --heads origin "$TARGET_BRANCH" >/dev/null 2>&1; then
-            git_auth fetch origin "$TARGET_BRANCH"
+          # Persist token in local .git/config for this moved directory so you, the agent, and sync all work
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git config --local http.https://github.com/.extraheader "$AUTH_HEADER"
+
+          if git ls-remote --exit-code --heads origin "$TARGET_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$TARGET_BRANCH"
             git checkout -B "$TARGET_BRANCH" "origin/$TARGET_BRANCH"
           else
             git checkout -b "$TARGET_BRANCH"
-            git_auth push -u origin "$TARGET_BRANCH"
+            git push -u origin "$TARGET_BRANCH"
           fi
 
           curl -fsSL https://opencode.ai/v2/install | bash
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
 
-      - name: Start OpenCode Web UI (No Token in Env)
+      - name: Start OpenCode Web UI
         env:
           NTFY_URL: ${{ secrets.NTFY_URL }}
         run: |
@@ -105,8 +104,6 @@ jobs:
           fi
 
       - name: Live Sync Loop
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u
           if ! [[ "$DURATION_MINUTES" =~ ^[0-9]+$ ]] || [ "$DURATION_MINUTES" -gt 350 ]; then
@@ -115,14 +112,13 @@ jobs:
           fi
 
           cd "$HOME/${GITHUB_REPOSITORY##*/}"
-          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
           END_TS=$(( $(date +%s) + DURATION_MINUTES * 60 ))
           LAST_HEAD=$(git rev-parse HEAD)
 
           while [ "$(date +%s)" -lt "$END_TS" ] && [ ! -f /tmp/stop_runner ]; do
             CUR_HEAD=$(git rev-parse HEAD)
             if [ "$CUR_HEAD" != "$LAST_HEAD" ]; then
-              if git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" push origin "HEAD:${TARGET_BRANCH}"; then
+              if git push origin "HEAD:${TARGET_BRANCH}"; then
                 LAST_HEAD="$CUR_HEAD"
               else
                 echo "Live push failed; final step will rebase and retry."
@@ -133,8 +129,6 @@ jobs:
 
       - name: Persist Session Changes
         if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           export PATH="$HOME/.opencode/bin:$PATH"
@@ -149,6 +143,5 @@ jobs:
             fi
           fi
 
-          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" pull --rebase --autostash origin "$TARGET_BRANCH"
-          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" push origin "HEAD:${TARGET_BRANCH}"
+          git pull --rebase --autostash origin "$TARGET_BRANCH"
+          git push origin "HEAD:${TARGET_BRANCH}"
