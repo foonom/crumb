@@ -10,6 +10,8 @@ The ready-to-run workflow files therefore live in this directory:
 | Recipe | Install as |
 |---|---|
 | `ci.yml` | `.github/workflows/ci.yml` |
+| `spike-android.yml` | `.github/workflows/spike-android.yml` |
+| `spike-desktop.yml` | `.github/workflows/spike-desktop.yml` |
 
 To enable CI, copy a recipe into `.github/workflows/` and commit it with an
 account or token that has `workflows` permission (or paste it through the GitHub

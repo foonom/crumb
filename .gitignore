@@ -3,6 +3,11 @@
 .superpowers/
 skills-lock.json
 
+# Rust / Tauri
+target/
+apps/spike/src-tauri/gen/
+apps/spike/src-tauri/.tauri/
+
 # Logs
 logs
 *.log

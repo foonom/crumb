@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101716" />
+    <title>Crumb Tauri Spike</title>
+  </head>
+  <body>
+    <div class="safe-frame">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Crumb v0.1 · platform spike</p>
+          <h1>Tauri 2 field test</h1>
+        </div>
+        <button
+          id="menu-button"
+          class="button button--ghost"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="menu"
+        >
+          Menu
+        </button>
+      </header>
+
+      <main class="layout">
+        <section class="panel panel--intro" aria-labelledby="intro-title">
+          <h2 id="intro-title">One page, three runtimes</h2>
+          <p>
+            This page exercises the pieces Crumb needs from web, Windows, and Android: touch-sized
+            controls, safe areas, audio unlock, fullscreen, the Android back button, and lifecycle
+            autosave. Everything you see is plain DOM and CSS.
+          </p>
+          <p class="hint">
+            Open the menu and press the Android back button to close it. Background the app while
+            audio plays to test pause/resume and autosave.
+          </p>
+        </section>
+
+        <section class="panel" aria-labelledby="audio-title">
+          <div class="panel-heading">
+            <h2 id="audio-title">Audio unlock</h2>
+            <span id="audio-badge" class="badge">idle</span>
+          </div>
+          <p>
+            Browsers and WebViews block audio until the first user gesture. Crumb must unlock audio
+            on tap and survive backgrounding.
+          </p>
+          <div class="button-row">
+            <button id="audio-button" class="button" type="button">Play tone</button>
+            <button id="audio-stop" class="button button--quiet" type="button">Stop</button>
+          </div>
+          <audio id="tone" loop preload="auto">
+            <track kind="captions" src="./tone-captions.vtt" srclang="en" label="English" />
+          </audio>
+          <p class="readout" id="audio-readout" role="status">No audio started.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="display-title">
+          <div class="panel-heading">
+            <h2 id="display-title">Display</h2>
+            <span id="fullscreen-badge" class="badge">windowed</span>
+          </div>
+          <p>
+            Fullscreen uses the Tauri window API inside the app and the browser Fullscreen API on
+            the web.
+          </p>
+          <div class="button-row">
+            <button id="fullscreen-button" class="button" type="button">Enter fullscreen</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="lifecycle-title">
+          <div class="panel-heading">
+            <h2 id="lifecycle-title">Lifecycle &amp; back</h2>
+            <span id="lifecycle-badge" class="badge">foreground</span>
+          </div>
+          <p>
+            Backgrounding writes a timestamped autosave to localStorage, pauses audio, and records
+            the event. Returning resumes audio that was playing.
+          </p>
+          <p class="readout" id="autosave-readout">No autosave yet.</p>
+          <p class="readout" id="back-readout">Back handler idle.</p>
+        </section>
+
+        <section class="panel panel--diagnostics" aria-labelledby="diagnostics-title">
+          <h2 id="diagnostics-title">Diagnostics</h2>
+          <dl class="diagnostics">
+            <div><dt>Runtime</dt><dd id="diag-runtime">detecting…</dd></div>
+            <div><dt>Viewport</dt><dd id="diag-viewport">—</dd></div>
+            <div><dt>Safe area</dt><dd id="diag-safe-area">—</dd></div>
+            <div><dt>Visibility</dt><dd id="diag-visibility">—</dd></div>
+            <div><dt>Audio</dt><dd id="diag-audio">—</dd></div>
+            <div><dt>History length</dt><dd id="diag-history">—</dd></div>
+          </dl>
+        </section>
+      </main>
+
+      <footer class="footer">Crumb spike · <span id="build-stamp">web build</span></footer>
+    </div>
+
+    <div id="safe-probe" class="safe-probe" aria-hidden="true"></div>
+
+    <dialog id="menu" class="sheet" aria-labelledby="menu-title">
+      <div class="sheet-inner">
+        <div class="panel-heading">
+          <h2 id="menu-title">Spike menu</h2>
+          <button id="menu-close" class="button button--quiet" type="button">Close</button>
+        </div>
+        <p>
+          On Android, the system back gesture should close this sheet. With the sheet closed, a
+          back press follows the normal app behavior.
+        </p>
+        <ul>
+          <li>Touch targets are at least 44px.</li>
+          <li>The sheet respects the bottom safe area.</li>
+          <li>Focus returns to the Menu button.</li>
+        </ul>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

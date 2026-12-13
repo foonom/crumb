@@ -1,0 +1,59 @@
+name: Spike Desktop
+
+# Copy this file to .github/workflows/spike-desktop.yml once the repository has
+# a token with workflows permission. See docs/ci/README.md.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/spike/**
+      - .github/workflows/spike-desktop.yml
+  pull_request:
+    paths:
+      - apps/spike/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spike-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-nsis:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/spike/src-tauri -> target
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build NSIS installer
+        run: pnpm --filter crumb-spike tauri build
+
+      - name: Upload NSIS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: crumb-spike-windows-nsis
+          path: apps/spike/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
