@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M1 — Core runtime
-- **Task:** 1.8 — Choice timeline and rewind (in progress)
-- **Next:** 1.9 headless renderer and transcript tests
+- **Task:** 1.9 — Headless renderer and transcript tests (next)
+- **Next:** M2 player shell
 
 ## Status legend
 
@@ -33,7 +33,7 @@ Update this file at the end of every task, before committing.
 - [x] **1.5 History, visited, and read progress** — backlog, progress store, caps
 - [x] **1.6 Seeded RNG** — deterministic `random`/`chance`, save/restore
 - [x] **1.7 Save and load** — schema, validation, round-trip, load-at-choice
-- [~] **1.8 Choice timeline and rewind** — snapshots, truncation, cap, `rewind: "off"`
+- [x] **1.8 Choice timeline and rewind** — snapshots, truncation, cap, `rewind: "off"`
 - [ ] **1.9 Headless renderer and transcript tests** — `runTranscript`, `testStory`
 
 ## M2 — Player and inspector
@@ -91,6 +91,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 1.1 | `defineStory` + command helpers, expression evaluator, seeded RNG, state cloning, and graph/type diagnostics with suggestions. |
 | 2026-12-13 | 1.2–1.6 | Session loop with flat `if` lowering, stage state, handlers, choice filtering/effects via hidden scenes, backlog/visited/progress caps, and deterministic RNG. |
 | 2026-12-13 | 1.7 | Versioned save schema, structural validation with `CRB102`, JSON round-trip, load-at-choice, and memory save store. |
+| 2026-12-13 | 1.8 | Choice snapshots, truncating rewind, timeline cap, `rewind: "off"`, and rewind/load matrix coverage. |
 
 ## Working agreements
 
