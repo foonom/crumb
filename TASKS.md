@@ -1,0 +1,97 @@
+# Crumb — Task Tracker
+
+Progress tracker for the v0.1 implementation plan in
+[`docs/superpowers/plans/2026-12-13-crumb-engine-v0.1.md`](docs/superpowers/plans/2026-12-13-crumb-engine-v0.1.md).
+Update this file at the end of every task, before committing.
+
+## Current position
+
+- **Milestone:** M0 — Foundation and spikes
+- **Task:** 0.4 — Core public types (next)
+- **Next:** M1 core runtime
+
+## Status legend
+
+- [x] done
+- [ ] not started
+- [~] in progress
+- [!] blocked
+
+## M0 — Foundation and spikes
+
+- [x] **0.1 Monorepo bootstrap** — pnpm workspace, strict TS, Biome, Vitest, CI recipe
+- [x] **0.2 Tauri 2 desktop and Android spike** — spike app, CI recipes, platform guide
+- [x] **0.3 Format fixtures and expected output** — Markdown/JS lighthouse fixtures + golden commands/index
+- [ ] **0.4 Core public types** — `packages/core/src/types.ts` + type tests
+
+## M1 — Core runtime
+
+- [ ] **1.1 Story builder and static validation** — `defineStory`, `validateStory`, graph diagnostics
+- [ ] **1.2 Session and presentation loop** — traversal, presentations, stage updates
+- [ ] **1.3 Variables, conditions, and effects** — state, expression evaluation, runtime diagnostics
+- [ ] **1.4 Choices, goto, endings** — filtering, effects, invalid-index errors
+- [ ] **1.5 History, visited, and read progress** — backlog, progress store, caps
+- [ ] **1.6 Seeded RNG** — deterministic `random`/`chance`, save/restore
+- [ ] **1.7 Save and load** — schema, validation, round-trip, load-at-choice
+- [ ] **1.8 Choice timeline and rewind** — snapshots, truncation, cap, `rewind: "off"`
+- [ ] **1.9 Headless renderer and transcript tests** — `runTranscript`, `testStory`
+
+## M2 — Player and inspector
+
+- [ ] **2.1 Player shell and renderer boundary**
+- [ ] **2.2 Text, dialogue, and choices**
+- [ ] **2.3 VN stage**
+- [ ] **2.4 Audio, settings, auto/skip**
+- [ ] **2.5 Save/load, backlog, and rewind UI**
+- [ ] **2.6 Responsive layout and accessibility**
+- [ ] **2.7 Inspector**
+- [ ] **2.8 JS vertical slice and end-to-end test**
+
+## M3 — Markdown compiler
+
+- [ ] **3.1 YAML frontmatter and story config**
+- [ ] **3.2 Markdown scene and prose extraction**
+- [ ] **3.3 Choices, conditions, and directives**
+- [ ] **3.4 Expression parser, evaluator, and type checks**
+- [ ] **3.5 Source maps, diagnostics, and structural lint**
+- [ ] **3.6 Vite plugin and hot reload**
+- [ ] **3.7 Markdown release example and equivalence test**
+
+## M4 — Agent DX
+
+- [ ] **4.1 `crumb check` and structural lint CLI**
+- [ ] **4.2 `crumb test` transcript runner**
+- [ ] **4.3 `crumb graph` and `story.index.json`**
+- [ ] **4.4 Templates, `crumb new`, and `AGENTS.md`**
+- [ ] **4.5 Docs and `llms.txt`**
+
+## M5 — Packaging
+
+- [ ] **5.1 Static web build**
+- [ ] **5.2 Tauri desktop packaging**
+- [ ] **5.3 Android packaging**
+- [ ] **5.4 Platform save/progress stores**
+- [ ] **5.5 Mobile lifecycle and polish**
+- [ ] **5.6 CI release pipeline**
+
+## M6 — Hardening and release
+
+- [ ] **6.1 Accessibility and performance pass**
+- [ ] **6.2 Save compatibility and recovery**
+- [ ] **6.3 Docs, examples, and release**
+
+## Work log
+
+| Date | Task | Notes |
+|---|---|---|
+| 2026-12-13 | 0.1 | Workspace, lint, typecheck, test, build all green. |
+| 2026-12-13 | 0.2 | Spike app + Tauri shell committed; platform checklist documented. |
+| 2026-12-13 | 0.3 | Markdown + JS lighthouse fixtures, extensions, golden commands and story index committed. |
+
+## Working agreements
+
+- Follow the plan's test-first steps: write failing tests, implement, verify, commit.
+- Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before each commit.
+- Keep fixtures and docs in sync with the format spec; when the plan and spec
+  disagree, prefer the spec and note the divergence here.
+- Commit each task separately with a `feat:`/`chore:`/`docs:` message.

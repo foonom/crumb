@@ -1,0 +1,254 @@
+{
+  "formatVersion": 1,
+  "story": {
+    "id": "the-lighthouse",
+    "title": "The Lighthouse",
+    "start": "start",
+    "version": "0.1.0"
+  },
+  "characters": ["mara"],
+  "assets": ["lighthouse-stairs", "wind", "creak"],
+  "scenes": {
+    "start": [
+      {
+        "type": "narrate",
+        "text": "The light has been out for three days."
+      },
+      {
+        "type": "say",
+        "speaker": "mara",
+        "text": "You came. Trust: {{ trust }}."
+      },
+      {
+        "type": "choice",
+        "options": [
+          {
+            "text": "Climb the stairs",
+            "to": "stairs"
+          },
+          {
+            "text": "Ask about the light",
+            "to": "ask",
+            "when": {
+              "type": "binary",
+              "operator": ">=",
+              "left": { "type": "variable", "name": "trust" },
+              "right": { "type": "literal", "value": 1 }
+            },
+            "do": [
+              { "type": "set", "name": "trust", "op": "+=", "value": 1 },
+              { "type": "run", "handler": "recordVisit" }
+            ]
+          }
+        ]
+      }
+    ],
+    "stairs": [
+      { "type": "bg", "asset": "lighthouse-stairs" },
+      { "type": "music", "asset": "wind", "loop": true, "fade": 500 },
+      { "type": "sfx", "asset": "creak" },
+      { "type": "show", "character": "mara", "expression": "neutral", "position": "left" },
+      { "type": "wait", "ms": 250 },
+      {
+        "type": "say",
+        "speaker": "mara",
+        "text": "Careful, the third step is rotten."
+      },
+      {
+        "type": "if",
+        "condition": {
+          "type": "binary",
+          "operator": "||",
+          "left": {
+            "type": "binary",
+            "operator": ">=",
+            "left": { "type": "variable", "name": "trust" },
+            "right": { "type": "literal", "value": 2 }
+          },
+          "right": { "type": "variable", "name": "hasKey" }
+        },
+        "then": [{ "type": "narrate", "text": "The stairs hold your weight." }],
+        "else": [{ "type": "narrate", "text": "The stairs groan underfoot." }]
+      },
+      {
+        "type": "choice",
+        "options": [
+          { "text": "Open the inventory", "to": "top" },
+          { "text": "Keep climbing", "to": "top" }
+        ]
+      }
+    ],
+    "ask": [
+      { "type": "set", "name": "hasKey", "op": "=", "value": true },
+      { "type": "set", "name": "inventory", "op": "=", "value": ["key"] },
+      { "type": "set", "name": "note", "op": "=", "value": null },
+      {
+        "type": "say",
+        "speaker": "mara",
+        "text": "\"No one has come in years.\""
+      },
+      { "type": "goto", "to": "start" }
+    ],
+    "top": [
+      { "type": "hide", "character": "mara", "fade": 300 },
+      { "type": "stopMusic", "fade": 500 },
+      { "type": "custom", "name": "inventory", "props": { "mode": "inspect" } },
+      { "type": "say", "speaker": "mara", "text": "The lamp is cold." },
+      {
+        "type": "if",
+        "condition": {
+          "type": "binary",
+          "operator": "||",
+          "left": {
+            "type": "binary",
+            "operator": "&&",
+            "left": {
+              "type": "binary",
+              "operator": "&&",
+              "left": {
+                "type": "binary",
+                "operator": "&&",
+                "left": {
+                  "type": "binary",
+                  "operator": ">=",
+                  "left": {
+                    "type": "binary",
+                    "operator": "%",
+                    "left": {
+                      "type": "binary",
+                      "operator": "*",
+                      "left": {
+                        "type": "binary",
+                        "operator": "+",
+                        "left": { "type": "variable", "name": "trust" },
+                        "right": { "type": "literal", "value": 1 }
+                      },
+                      "right": { "type": "literal", "value": 2 }
+                    },
+                    "right": { "type": "literal", "value": 3 }
+                  },
+                  "right": { "type": "literal", "value": 1 }
+                },
+                "right": {
+                  "type": "binary",
+                  "operator": "<",
+                  "left": {
+                    "type": "binary",
+                    "operator": "/",
+                    "left": {
+                      "type": "binary",
+                      "operator": "-",
+                      "left": { "type": "variable", "name": "trust" },
+                      "right": { "type": "literal", "value": 1 }
+                    },
+                    "right": { "type": "literal", "value": 1 }
+                  },
+                  "right": { "type": "literal", "value": 2 }
+                }
+              },
+              "right": {
+                "type": "binary",
+                "operator": "<=",
+                "left": {
+                  "type": "call",
+                  "name": "length",
+                  "args": [{ "type": "variable", "name": "inventory" }]
+                },
+                "right": { "type": "literal", "value": 5 }
+              }
+            },
+            "right": {
+              "type": "binary",
+              "operator": "!=",
+              "left": { "type": "variable", "name": "hasKey" },
+              "right": { "type": "literal", "value": true }
+            }
+          },
+          "right": {
+            "type": "binary",
+            "operator": "&&",
+            "left": {
+              "type": "call",
+              "name": "contains",
+              "args": [
+                { "type": "variable", "name": "inventory" },
+                { "type": "literal", "value": "key" }
+              ]
+            },
+            "right": {
+              "type": "call",
+              "name": "seen",
+              "args": [{ "type": "literal", "value": "ask" }]
+            }
+          }
+        },
+        "then": [{ "type": "narrate", "text": "You carry the key." }],
+        "else": [{ "type": "narrate", "text": "Your pockets are empty." }]
+      },
+      {
+        "type": "choice",
+        "options": [
+          {
+            "text": "Stay with the lamp",
+            "to": "ending",
+            "when": {
+              "type": "binary",
+              "operator": "&&",
+              "left": {
+                "type": "binary",
+                "operator": "&&",
+                "left": {
+                  "type": "unary",
+                  "operator": "!",
+                  "operand": {
+                    "type": "call",
+                    "name": "chance",
+                    "args": [{ "type": "literal", "value": 0.5 }]
+                  }
+                },
+                "right": {
+                  "type": "binary",
+                  "operator": ">=",
+                  "left": {
+                    "type": "call",
+                    "name": "visited",
+                    "args": [{ "type": "literal", "value": "stairs" }]
+                  },
+                  "right": { "type": "literal", "value": 1 }
+                }
+              },
+              "right": {
+                "type": "call",
+                "name": "seen",
+                "args": [{ "type": "literal", "value": "ask" }]
+              }
+            }
+          },
+          {
+            "text": "Leave the lighthouse",
+            "to": "ending",
+            "when": {
+              "type": "binary",
+              "operator": "||",
+              "left": {
+                "type": "binary",
+                "operator": "==",
+                "left": { "type": "variable", "name": "note" },
+                "right": { "type": "literal", "value": null }
+              },
+              "right": {
+                "type": "call",
+                "name": "contains",
+                "args": [
+                  { "type": "variable", "name": "inventory" },
+                  { "type": "literal", "value": "key" }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "ending": [{ "type": "end", "endingId": "ending-lamp" }]
+  }
+}
