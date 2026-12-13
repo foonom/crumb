@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M1 — Core runtime
-- **Task:** 1.2 — Session and presentation loop (next)
-- **Next:** 1.3 variables, conditions, and effects
+- **Task:** 1.7 — Save and load (next)
+- **Next:** 1.8 choice timeline and rewind
 
 ## Status legend
 
@@ -27,11 +27,11 @@ Update this file at the end of every task, before committing.
 ## M1 — Core runtime
 
 - [x] **1.1 Story builder and static validation** — `defineStory`, `validateStory`, graph diagnostics
-- [ ] **1.2 Session and presentation loop** — traversal, presentations, stage updates
-- [ ] **1.3 Variables, conditions, and effects** — state, expression evaluation, runtime diagnostics
-- [ ] **1.4 Choices, goto, endings** — filtering, effects, invalid-index errors
-- [ ] **1.5 History, visited, and read progress** — backlog, progress store, caps
-- [ ] **1.6 Seeded RNG** — deterministic `random`/`chance`, save/restore
+- [x] **1.2 Session and presentation loop** — traversal, presentations, stage updates
+- [x] **1.3 Variables, conditions, and effects** — state, expression evaluation, runtime diagnostics
+- [x] **1.4 Choices, goto, endings** — filtering, effects, invalid-index errors
+- [x] **1.5 History, visited, and read progress** — backlog, progress store, caps
+- [x] **1.6 Seeded RNG** — deterministic `random`/`chance`, save/restore
 - [ ] **1.7 Save and load** — schema, validation, round-trip, load-at-choice
 - [ ] **1.8 Choice timeline and rewind** — snapshots, truncation, cap, `rewind: "off"`
 - [ ] **1.9 Headless renderer and transcript tests** — `runTranscript`, `testStory`
@@ -89,6 +89,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 0.3 | Markdown + JS lighthouse fixtures, extensions, golden commands and story index committed. |
 | 2026-12-13 | 0.4 | Public types for commands, presentations, saves, sessions, diagnostics, and index; `if` branches use `consequent`/`alternate` to avoid thenable objects. |
 | 2026-12-13 | 1.1 | `defineStory` + command helpers, expression evaluator, seeded RNG, state cloning, and graph/type diagnostics with suggestions. |
+| 2026-12-13 | 1.2–1.6 | Session loop with flat `if` lowering, stage state, handlers, choice filtering/effects via hidden scenes, backlog/visited/progress caps, and deterministic RNG. |
 
 ## Working agreements
 
