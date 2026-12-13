@@ -67,8 +67,8 @@
           },
           "right": { "type": "variable", "name": "hasKey" }
         },
-        "then": [{ "type": "narrate", "text": "The stairs hold your weight." }],
-        "else": [{ "type": "narrate", "text": "The stairs groan underfoot." }]
+        "consequent": [{ "type": "narrate", "text": "The stairs hold your weight." }],
+        "alternate": [{ "type": "narrate", "text": "The stairs groan underfoot." }]
       },
       {
         "type": "choice",
@@ -182,8 +182,8 @@
             }
           }
         },
-        "then": [{ "type": "narrate", "text": "You carry the key." }],
-        "else": [{ "type": "narrate", "text": "Your pockets are empty." }]
+        "consequent": [{ "type": "narrate", "text": "You carry the key." }],
+        "alternate": [{ "type": "narrate", "text": "Your pockets are empty." }]
       },
       {
         "type": "choice",

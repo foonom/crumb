@@ -76,14 +76,14 @@
         {
           "type": "if",
           "condition": "trust >= 2 || hasKey",
-          "then": [
+          "consequent": [
             {
               "type": "narrate",
               "text": "The stairs hold your weight.",
               "source": { "file": "fixtures/lighthouse/main.crumb.md", "line": 48 }
             }
           ],
-          "else": [
+          "alternate": [
             {
               "type": "narrate",
               "text": "The stairs groan underfoot.",
@@ -168,14 +168,14 @@
         {
           "type": "if",
           "condition": "(trust + 1) * 2 % 3 >= 1 && (trust - 1) / 1 < 2 && length(inventory) <= 5 && hasKey != true || contains(inventory, \"key\") && seen(\"ask\")",
-          "then": [
+          "consequent": [
             {
               "type": "narrate",
               "text": "You carry the key.",
               "source": { "file": "fixtures/lighthouse/main.crumb.md", "line": 73 }
             }
           ],
-          "else": [
+          "alternate": [
             {
               "type": "narrate",
               "text": "Your pockets are empty.",

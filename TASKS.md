@@ -6,9 +6,9 @@ Update this file at the end of every task, before committing.
 
 ## Current position
 
-- **Milestone:** M0 — Foundation and spikes
-- **Task:** 0.4 — Core public types (next)
-- **Next:** M1 core runtime
+- **Milestone:** M1 — Core runtime
+- **Task:** 1.1 — Story builder and static validation (next)
+- **Next:** 1.2 session and presentation loop
 
 ## Status legend
 
@@ -22,7 +22,7 @@ Update this file at the end of every task, before committing.
 - [x] **0.1 Monorepo bootstrap** — pnpm workspace, strict TS, Biome, Vitest, CI recipe
 - [x] **0.2 Tauri 2 desktop and Android spike** — spike app, CI recipes, platform guide
 - [x] **0.3 Format fixtures and expected output** — Markdown/JS lighthouse fixtures + golden commands/index
-- [ ] **0.4 Core public types** — `packages/core/src/types.ts` + type tests
+- [x] **0.4 Core public types** — `packages/core/src/types.ts` + type tests
 
 ## M1 — Core runtime
 
@@ -87,6 +87,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 0.1 | Workspace, lint, typecheck, test, build all green. |
 | 2026-12-13 | 0.2 | Spike app + Tauri shell committed; platform checklist documented. |
 | 2026-12-13 | 0.3 | Markdown + JS lighthouse fixtures, extensions, golden commands and story index committed. |
+| 2026-12-13 | 0.4 | Public types for commands, presentations, saves, sessions, diagnostics, and index; `if` branches use `consequent`/`alternate` to avoid thenable objects. |
 
 ## Working agreements
 

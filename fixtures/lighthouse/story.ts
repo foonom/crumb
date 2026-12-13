@@ -108,9 +108,7 @@ export default defineStory({
           text: 'Stay with the lamp',
           to: 'ending',
           when: (ctx) =>
-            !ctx.chance(0.5) &&
-            (ctx.visited.stairs ?? 0) >= 1 &&
-            ctx.seen?.('ask') === true,
+            !ctx.chance(0.5) && (ctx.visited.stairs ?? 0) >= 1 && ctx.seen?.('ask') === true,
         },
         {
           text: 'Leave the lighthouse',

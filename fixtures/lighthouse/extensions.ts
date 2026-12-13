@@ -7,7 +7,12 @@ export const handlers = {
 };
 
 function readMode(props: JsonValue): string {
-  if (props && typeof props === 'object' && !Array.isArray(props) && typeof props.mode === 'string') {
+  if (
+    props &&
+    typeof props === 'object' &&
+    !Array.isArray(props) &&
+    typeof props.mode === 'string'
+  ) {
     return props.mode;
   }
   return 'view';
