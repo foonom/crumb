@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M1 — Core runtime
-- **Task:** 2.1 — Player shell and renderer boundary (next)
-- **Next:** 2.2 text, dialogue, and choices
+- **Task:** 2.2 — Text, dialogue, and choices (next)
+- **Next:** 2.3 VN stage
 
 ## Status legend
 
@@ -38,7 +38,7 @@ Update this file at the end of every task, before committing.
 
 ## M2 — Player and inspector
 
-- [ ] **2.1 Player shell and renderer boundary**
+- [x] **2.1 Player shell and renderer boundary** — DOM renderer, session subscription, cleanup
 - [ ] **2.2 Text, dialogue, and choices**
 - [ ] **2.3 VN stage**
 - [ ] **2.4 Audio, settings, auto/skip**
@@ -93,6 +93,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 1.7 | Versioned save schema, structural validation with `CRB102`, JSON round-trip, load-at-choice, and memory save store. |
 | 2026-12-13 | 1.8 | Choice snapshots, truncating rewind, timeline cap, `rewind: "off"`, and rewind/load matrix coverage. |
 | 2026-12-13 | 1.9 | Headless renderer with auto-advanced text, transcript parser (`expect`/`choose`/`set`/`save`/`load`/`rewind`), precise failure reports, and `testStory`; testing now references core via workspace project references. |
+| 2026-12-13 | 2.1 | DOM player shell with renderer boundary, narration/dialogue/choice rendering, stage/backlog/modal surfaces, happy-dom tests, and cleanup on unmount. |
 
 ## Working agreements
 
