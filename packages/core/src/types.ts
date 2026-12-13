@@ -386,6 +386,22 @@ export interface ProgressStore {
   reset(): void;
 }
 
+export interface SaveSlotInfo {
+  id: string;
+  storyId: string;
+  storyVersion: string;
+  savedAt: string;
+  scene: string;
+  label?: string;
+}
+
+export interface SaveStore {
+  list(): Promise<SaveSlotInfo[]>;
+  read(id: string): Promise<SaveData | null>;
+  write(id: string, data: SaveData): Promise<void>;
+  delete(id: string): Promise<void>;
+}
+
 export interface SessionSnapshot {
   current: Presentation | null;
   state: StoryState;

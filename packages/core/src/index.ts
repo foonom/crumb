@@ -4,6 +4,7 @@ export * from './history';
 export * from './progress';
 export * from './rng';
 export * from './runner';
+export * from './save';
 export * from './session';
 export * from './state';
 export * from './story';
