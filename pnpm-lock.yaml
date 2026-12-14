@@ -245,7 +245,18 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
 
-  packages/cli: {}
+  packages/cli:
+    dependencies:
+      '@crumb/compiler':
+        specifier: workspace:*
+        version: link:../compiler
+      '@crumb/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@26.6.12)(yaml@2.9.1)
 
   packages/compiler:
     dependencies:

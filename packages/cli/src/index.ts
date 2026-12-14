@@ -1,2 +1,3 @@
-// Public entry point for @crumb/cli. Implemented in M4.
-export {};
+// Public entry point for @crumb/cli.
+export * from './vite/config';
+export * from './vite/plugin';

@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M3 — Markdown compiler
-- **Task:** 3.5 — Source maps, diagnostics, and structural lint (complete)
-- **Next:** 3.6 Vite plugin and hot reload
+- **Task:** 3.6 — Vite plugin and hot reload (complete)
+- **Next:** 3.7 Markdown release example and equivalence test
 
 ## Status legend
 
@@ -54,7 +54,7 @@ Update this file at the end of every task, before committing.
 - [x] **3.3 Choices, conditions, and directives**
 - [x] **3.4 Expression parser, evaluator, and type checks**
 - [x] **3.5 Source maps, diagnostics, and structural lint**
-- [ ] **3.6 Vite plugin and hot reload**
+- [x] **3.6 Vite plugin and hot reload**
 - [ ] **3.7 Markdown release example and equivalence test**
 
 ## M4 — Agent DX
@@ -106,6 +106,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-14 | 3.3 | Choice groups with conditions and per-choice effects, nested `::if`/`::else`/`::endif` lowering, every v0.1 directive mapped to JS helper command shapes, JSON-literal versus expression `::set` values, structural `CRB008` diagnostics, a Pratt expression parser for conditions, and golden `commands.json` equivalence. |
 | 2026-12-14 | 3.4 | Pratt parser for the shared `ExpressionNode` AST with a documented operator table, string/number/boolean literals, built-in function calls, property-access and arbitrary-call rejection, token-precise `CRB004` syntax diagnostics, expression span tracking, `CRB003`/`CRB004` static type checks against frontmatter `vars`, compiler-side evaluation that delegates to the core runtime, deterministic `chance()` via the seeded RNG, and Markdown condition/`::set` type-check integration. |
 | 2026-12-14 | 3.5 | Stable diagnostic construction, dedupe/sort, and versioned JSON reports; structural lint over core validation plus missing assets (`CRB007`), direct `Math.random`/`Date.now` source scanning (`CRB012`), unused variables (`CRB015`), and missing endings (`CRB016`); and a `story.index.json` builder that strips effects, renders conditions as source text, and matches the golden lighthouse index. |
+| 2026-12-14 | 3.6 | Vite plugin compiling `.crumb.md` imports into plain `StoryDefinition` modules, frontmatter `extensions` imports merged into handlers/components, compile errors carrying `CRB` diagnostics, Markdown and extension dependency hot invalidation, a state-preservation `crumb:story-update` HMR event, and a `crumbViteConfig` helper. |
 
 ## Working agreements
 

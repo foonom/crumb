@@ -17,5 +17,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@crumb/compiler": "workspace:*",
+    "@crumb/core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
   }
 }
