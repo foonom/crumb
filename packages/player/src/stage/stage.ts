@@ -7,6 +7,8 @@ export interface StageOptions {
   theme: PresentationMode;
   /** Override motion detection. Primarily useful for tests and previews. */
   reducedMotion?: boolean;
+  /** Map a background asset id to an image URL. */
+  resolveBackground?: (asset: string) => string;
 }
 
 export interface StageView {
@@ -50,6 +52,9 @@ export function createStage(options: StageOptions): StageView {
     element.dataset.background = asset;
     element.dataset.music = stage.music?.asset ?? '';
     element.dataset.musicLoop = stage.music?.loop ? 'true' : 'false';
+
+    const url = asset.length > 0 ? options.resolveBackground?.(asset) : undefined;
+    background.style.backgroundImage = url ? `url(${JSON.stringify(url)})` : '';
 
     const visibleSprites = theme === 'reader' ? {} : stage.sprites;
     sprites.render(visibleSprites);

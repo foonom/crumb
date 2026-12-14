@@ -232,6 +232,26 @@ describe('session presentation loop', () => {
     });
     expect(text(story)).toEqual(['A', 'B']);
   });
+
+  it('exposes a session-backed context for custom components', () => {
+    const story = makeStory({
+      vars: { gold: 2 },
+      scenes: { start: [end('done')] },
+    });
+    const session = createSession(story, { seed: 7 });
+
+    expect(session.context.vars).toBe(session.state.vars);
+    session.context.vars.gold = 4;
+    expect(session.state.vars.gold).toBe(4);
+
+    const value = session.context.random();
+    expect(value).toBeGreaterThanOrEqual(0);
+    expect(value).toBeLessThan(1);
+    expect(session.state.rng.counter).toBe(1);
+
+    session.start();
+    expect(session.context.seen('start')).toBe(true);
+  });
 });
 
 describe('session events', () => {

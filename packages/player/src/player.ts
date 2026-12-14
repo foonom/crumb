@@ -39,6 +39,8 @@ export interface PlayerOptions {
   /** Inject a prepared audio manager (for tests or host-specific playback). */
   audio?: AudioManager;
   audioOptions?: AudioManagerOptions;
+  /** Map story asset ids (backgrounds, music, sounds) to URLs. */
+  resolveAsset?: (asset: string) => string;
 }
 
 export interface Player {
@@ -81,10 +83,12 @@ export function createPlayer(options: PlayerOptions): Player {
       autoAdvance: config.autoAdvance,
     },
   });
+  const audioResolveAsset = options.audioOptions?.resolveAsset ?? options.resolveAsset;
   const audio =
     options.audio ??
     createAudioManager({
       ...(options.audioOptions ?? {}),
+      ...(audioResolveAsset === undefined ? {} : { resolveAsset: audioResolveAsset }),
       settings: settings.settings,
     });
   const ownsAudio = options.audio === undefined;
@@ -155,6 +159,9 @@ export function createPlayer(options: PlayerOptions): Player {
     onMenu: () => {
       menu.openMenu();
     },
+    ...(story.components === undefined ? {} : { components: story.components }),
+    getComponentContext: () => session.context,
+    ...(options.resolveAsset === undefined ? {} : { resolveBackground: options.resolveAsset }),
   });
 
   const saveMenu = createSaveMenu({

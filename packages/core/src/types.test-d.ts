@@ -141,6 +141,13 @@ const session: Session = {
   stage,
   timeline: [],
   backlog: [],
+  context: {
+    vars: save.state.vars,
+    visited: save.state.visited,
+    random: () => 0.5,
+    chance: () => true,
+    seen: () => false,
+  },
   advance() {},
   choose() {},
   rewindTo() {},

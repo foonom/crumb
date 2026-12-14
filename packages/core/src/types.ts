@@ -441,6 +441,8 @@ export interface Session {
   readonly stage: StageState;
   readonly timeline: readonly TimelineEntry[];
   readonly backlog: readonly BacklogEntry[];
+  /** Session-backed context for custom components. */
+  readonly context: StoryContext;
   advance(): void;
   choose(index: number): void;
   rewindTo(timelineId: number): void;

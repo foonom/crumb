@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="A dark boathouse with a rowboat hanging above black water">
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2626"/>
+      <stop offset="0.6" stop-color="#0b1315"/>
+      <stop offset="1" stop-color="#04090b"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12303a"/>
+      <stop offset="1" stop-color="#071317"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#room)"/>
+  <path d="M0 620 L1600 620 L1600 900 L0 900 Z" fill="url(#water)"/>
+  <g stroke="#4c5a57" stroke-width="6" stroke-opacity="0.55">
+    <path d="M180 0 L180 620"/>
+    <path d="M420 0 L420 560"/>
+    <path d="M1180 0 L1180 560"/>
+    <path d="M1420 0 L1420 620"/>
+  </g>
+  <path d="M180 210 L1420 210" stroke="#3b4745" stroke-width="12" stroke-opacity="0.7"/>
+  <path d="M520 210 L520 520 L980 520 L980 210" fill="none" stroke="#57635e" stroke-width="5" opacity="0.7"/>
+  <path d="M440 430 C540 380 980 380 1080 430 C1020 500 520 500 440 430 Z" fill="#1a2423" stroke="#65726c" stroke-width="3"/>
+  <path d="M500 430 L1020 430" stroke="#65726c" stroke-width="3" opacity="0.5"/>
+  <path d="M0 620 C260 600 380 646 620 625 C900 600 1120 650 1380 620 C1460 610 1530 612 1600 620" fill="none" stroke="#7a9aa3" stroke-opacity="0.3" stroke-width="4"/>
+  <path d="M0 700 C300 676 500 722 800 700 C1080 680 1300 724 1600 698" fill="none" stroke="#7a9aa3" stroke-opacity="0.18" stroke-width="3"/>
+  <circle cx="1210" cy="330" r="24" fill="#e6b86a" opacity="0.7"/>
+  <circle cx="1210" cy="330" r="70" fill="#e6b86a" opacity="0.08"/>
+  <g stroke="#a3c3cc" stroke-opacity="0.2" stroke-width="2">
+    <path d="M240 40 L160 340"/>
+    <path d="M780 30 L700 360"/>
+    <path d="M1340 30 L1260 330"/>
+  </g>
+</svg>

@@ -16,6 +16,14 @@ Android/iOS WebViews behave the same way. Keep the player's root element in
 the gesture path (do not cover it with a non-interactive overlay) so the unlock
 listener can run.
 
+## Asset ids
+
+Story music is authored with short ids. Pass `resolveAsset` to `createPlayer()`
+(or `audioOptions.resolveAsset` for audio only) to map ids to URLs; the same
+hook also resolves background ids. See
+[player-components.md](player-components.md#asset-resolution) and the
+`examples/lighthouse-js` asset map for a working setup.
+
 ## Settings
 
 `createSettingsManager()` stores volumes, mute, text speed, auto-advance, and

@@ -35,11 +35,20 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'pnpm exec vite --config packages/player/e2e/vite.config.ts',
-    cwd: workspace,
-    url: 'http://127.0.0.1:4321',
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm exec vite --config packages/player/e2e/vite.config.ts',
+      cwd: workspace,
+      url: 'http://127.0.0.1:4321',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: 'pnpm --filter @crumb/example-lighthouse-js dev',
+      cwd: workspace,
+      url: 'http://127.0.0.1:4322',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });

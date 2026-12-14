@@ -714,6 +714,9 @@ function createSessionInternal(
     get backlog() {
       return backlog;
     },
+    get context() {
+      return context;
+    },
     advance,
     choose,
     rewindTo,

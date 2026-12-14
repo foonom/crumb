@@ -6,8 +6,8 @@ Update this file at the end of every task, before committing.
 
 ## Current position
 
-- **Milestone:** M1 — Core runtime
-- **Task:** 2.8 — JS vertical slice and end-to-end test (next)
+- **Milestone:** M2 — Player and inspector (complete)
+- **Task:** 2.8 — JS vertical slice and end-to-end test (complete)
 - **Next:** 3.1 YAML frontmatter and story config
 
 ## Status legend
@@ -45,7 +45,7 @@ Update this file at the end of every task, before committing.
 - [x] **2.5 Save/load, backlog, and rewind UI**
 - [x] **2.6 Responsive layout and accessibility**
 - [x] **2.7 Inspector**
-- [ ] **2.8 JS vertical slice and end-to-end test**
+- [x] **2.8 JS vertical slice and end-to-end test**
 
 ## M3 — Markdown compiler
 
@@ -100,6 +100,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 2.5 | Save menu (12 slots + autosave, import/export), backlog view with rewind buttons, confirmation dialog, live player load, and autosave that follows rewind while manual slots stay put. |
 | 2026-12-13 | 2.6 | Full-viewport safe-area layout, mobile bottom-sheet menu, focus traps and Escape handling, text scaling, 44px targets, and Playwright/axe coverage at phone and desktop sizes. |
 | 2026-12-14 | 2.7 | Dev-only inspector overlay with state edit/import/reset, scene graph with broken and unreachable links, timeline rewind, asset references, backlog, error console, `F2`/`Ctrl+Shift+I`, `window.__CRUMB__`, and a production-bundle exclusion test. |
+| 2026-12-14 | 2.8 | Playable `examples/lighthouse-js` slice with two branches, trust/key/lantern variables, conditional choices, resolved SVG/WAV assets, localStorage saves, and a lantern custom component. Added DOM component mounting, asset resolution hooks, transcript coverage, multi-web-server Playwright play/rewind/save/reload/load flow, audio-unlock and axe checks at phone and desktop sizes. |
 
 ## Working agreements
 

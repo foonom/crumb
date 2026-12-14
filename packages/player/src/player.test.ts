@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 
 import {
+  bg,
   choose,
   createMemoryProgressStore,
   createMemorySaveStore,
+  custom,
   defineStory,
   end,
   music,
@@ -185,6 +187,84 @@ describe('player observation', () => {
   });
 });
 
+describe('player custom components', () => {
+  it('mounts a component with live vars and advances when it calls done', () => {
+    const destroyed = vi.fn();
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({
+      story: defineStory({
+        id: 'component-story',
+        title: 'Component Story',
+        start: 'start',
+        vars: { gold: 3 },
+        components: {
+          shop: {
+            render(props, ctx) {
+              const element = document.createElement('section');
+              element.textContent = `Gold ${String(ctx.vars.gold)} ${JSON.stringify(props)}`;
+              const done = document.createElement('button');
+              done.textContent = 'Leave';
+              done.addEventListener('click', () => {
+                ctx.vars.gold = 5;
+                ctx.done();
+              });
+              element.append(done);
+              return { element, destroy: destroyed };
+            },
+          },
+        },
+        scenes: {
+          start: [custom('shop', { mode: 'buy' }), narrate('After.'), end('done')],
+        },
+      }),
+      mount,
+      config: { textSpeed: 'instant' },
+    });
+
+    const host = mount.querySelector<HTMLElement>('[data-crumb-component]');
+    expect(host?.hidden).toBe(false);
+    expect(host?.textContent).toContain('Gold 3');
+    expect(host?.textContent).toContain('"mode":"buy"');
+    expect(mount.querySelector('[data-crumb-advance]')?.hasAttribute('hidden')).toBe(true);
+    expect(mount.querySelector('[data-crumb-root]')?.getAttribute('data-kind')).toBe('component');
+
+    [...(host?.querySelectorAll('button') ?? [])]
+      .find((button) => button.textContent === 'Leave')
+      ?.click();
+    expect(player.session.state.vars.gold).toBe(5);
+    expect(player.session.current).toMatchObject({ kind: 'narrate', text: 'After.' });
+    expect(destroyed).toHaveBeenCalledTimes(1);
+    expect(host?.hidden).toBe(true);
+    player.unmount();
+  });
+
+  it('shows a recovery panel and continues for unknown components', () => {
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({
+      story: defineStory({
+        id: 'missing-component-story',
+        title: 'Missing Component Story',
+        start: 'start',
+        scenes: { start: [custom('missing'), narrate('After.'), end('done')] },
+      }),
+      mount,
+      config: { textSpeed: 'instant' },
+    });
+
+    const host = mount.querySelector<HTMLElement>('[data-crumb-component]');
+    expect(host?.hidden).toBe(false);
+    expect(host?.textContent).toContain('Custom component unavailable');
+    expect(host?.textContent).toContain('missing');
+    const advance = mount.querySelector<HTMLButtonElement>('[data-crumb-advance]');
+    expect(advance?.hasAttribute('hidden')).toBe(false);
+    advance?.click();
+    expect(player.session.current).toMatchObject({ kind: 'narrate', text: 'After.' });
+    player.unmount();
+  });
+});
+
 describe('player audio and settings', () => {
   function audioSetup() {
     const tracks: FakeAudio[] = [];
@@ -197,6 +277,37 @@ describe('player audio and settings', () => {
     });
     return { audio, tracks };
   }
+
+  it('resolves background, music, and sfx asset ids to URLs', () => {
+    const tracks: FakeAudio[] = [];
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({
+      story: defineStory({
+        id: 'asset-story',
+        title: 'Asset Story',
+        start: 'start',
+        scenes: {
+          start: [bg('tower'), music('storm'), sfx('bell'), narrate('Listen.'), end('done')],
+        },
+      }),
+      mount,
+      resolveAsset: (asset) => `/assets/${asset}.png`,
+      audioOptions: {
+        createTrack(src) {
+          const track = new FakeAudio(src);
+          tracks.push(track);
+          return track;
+        },
+      },
+    });
+
+    expect(tracks.map((track) => track.src)).toEqual(['/assets/storm.png', '/assets/bell.png']);
+    expect(
+      mount.querySelector<HTMLElement>('[data-crumb-stage-background]')?.style.backgroundImage,
+    ).toContain('url("/assets/tower.png")');
+    player.unmount();
+  });
 
   it('plays story music and sfx, then unlocks music on the first gesture', () => {
     const { audio, tracks } = audioSetup();

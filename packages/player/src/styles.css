@@ -105,6 +105,34 @@
   backdrop-filter: blur(8px);
 }
 
+.crumb-component {
+  max-height: min(55dvh, 34rem);
+  padding: 1.25rem 1.4rem;
+  overflow: auto;
+  border: 1px solid rgb(138 215 255 / 35%);
+  border-radius: var(--crumb-radius);
+  background: var(--crumb-panel);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(8px);
+}
+
+.crumb-component-title {
+  margin: 0 0 0.5rem;
+  color: var(--crumb-accent-strong);
+  font-size: 0.9rem;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+}
+
+.crumb-component-error {
+  margin: 0 0 0.4rem;
+  color: #ffb3b3;
+}
+
+.crumb-component-name {
+  color: var(--crumb-accent);
+}
+
 .crumb-speaker {
   display: inline-block;
   margin-bottom: 0.5rem;

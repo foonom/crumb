@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - examples/*
   - packages/*
 minimumReleaseAgeExclude:
   - "@tauri-apps/cli-darwin-arm64@2.13.1"

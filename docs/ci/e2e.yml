@@ -8,6 +8,7 @@ on:
     paths:
       - packages/core/**
       - packages/player/**
+      - examples/lighthouse-js/**
       - pnpm-lock.yaml
       - package.json
       - .github/workflows/e2e.yml
@@ -15,6 +16,7 @@ on:
     paths:
       - packages/core/**
       - packages/player/**
+      - examples/lighthouse-js/**
 
 permissions:
   contents: read
