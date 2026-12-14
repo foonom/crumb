@@ -245,6 +245,31 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
 
+  examples/lighthouse-md:
+    dependencies:
+      '@crumb/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
+      '@crumb/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@crumb/player':
+        specifier: workspace:*
+        version: link:../../packages/player
+    devDependencies:
+      '@crumb/compiler':
+        specifier: workspace:*
+        version: link:../../packages/compiler
+      '@crumb/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@26.6.12)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
   packages/cli:
     dependencies:
       '@crumb/compiler':

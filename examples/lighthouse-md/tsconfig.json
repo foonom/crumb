@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "main.ts",
+    "storage.ts",
+    "vite.config.ts",
+    "vite-env.d.ts",
+    "assets/index.ts",
+    "story/**/*.ts",
+    "story/**/*.crumb.md"
+  ]
+}

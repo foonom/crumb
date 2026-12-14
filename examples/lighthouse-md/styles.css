@@ -1,0 +1,55 @@
+.lantern-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.lantern-title {
+  margin: 0;
+  color: var(--crumb-accent-strong);
+  font-size: 1.1rem;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+}
+
+.lantern-status {
+  min-height: 3.2em;
+  margin: 0;
+  color: var(--crumb-muted);
+  line-height: 1.55;
+}
+
+.lantern-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.55rem;
+}
+
+.lantern-step,
+.lantern-done {
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgb(230 184 106 / 45%);
+  border-radius: 10px;
+  background: rgb(230 184 106 / 12%);
+  color: var(--crumb-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lantern-done {
+  grid-column: 1 / -1;
+  border-color: var(--crumb-accent);
+  background: rgb(230 184 106 / 26%);
+  font-weight: 600;
+}
+
+.lantern-step:hover,
+.lantern-done:hover {
+  background: rgb(230 184 106 / 22%);
+}
+
+.lantern-step:focus-visible,
+.lantern-done:focus-visible {
+  outline: 3px solid var(--crumb-focus);
+  outline-offset: 2px;
+}

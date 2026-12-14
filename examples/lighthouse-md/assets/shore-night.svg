@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="A dark lighthouse silhouetted against a stormy night sea">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1724"/>
+      <stop offset="0.55" stop-color="#163040"/>
+      <stop offset="1" stop-color="#071017"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d2834"/>
+      <stop offset="1" stop-color="#041016"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.18" r="0.5">
+      <stop offset="0" stop-color="#f3d9a1" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f3d9a1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <circle cx="1170" cy="150" r="58" fill="#f4dfb0" opacity="0.55"/>
+  <path d="M0 520 C180 480 280 540 440 505 C620 466 760 530 960 505 C1170 478 1360 520 1600 490 L1600 900 L0 900 Z" fill="url(#sea)"/>
+  <path d="M0 610 C220 575 340 640 560 610 C760 582 900 645 1120 615 C1320 588 1450 625 1600 600 L1600 900 L0 900 Z" fill="#07131a" opacity="0.85"/>
+  <path d="M1030 900 L1070 430 L1100 430 L1140 900 Z" fill="#050b0f"/>
+  <path d="M1040 430 L1130 430 L1112 340 L1058 340 Z" fill="#0a151c"/>
+  <rect x="1062" y="354" width="44" height="52" fill="#0b1a20" stroke="#f3d9a1" stroke-opacity="0.25" stroke-width="3"/>
+  <path d="M1058 340 L1114 340 L1086 306 Z" fill="#050b0f"/>
+  <path d="M820 900 L1600 900 L1600 720 C1380 760 1200 700 1030 742 C930 766 870 820 820 900 Z" fill="#060d12"/>
+  <g stroke="#9fc6d6" stroke-opacity="0.18" stroke-width="2">
+    <path d="M140 80 L40 420"/>
+    <path d="M420 40 L300 430"/>
+    <path d="M760 60 L650 400"/>
+    <path d="M1260 40 L1180 380"/>
+    <path d="M1460 90 L1380 430"/>
+  </g>
+  <path d="M0 780 C260 750 420 800 660 775 C920 748 1120 802 1380 770 C1460 760 1530 762 1600 770 L1600 820 C1460 812 1380 818 1300 824 C1080 840 920 818 700 830 C460 844 240 820 0 838 Z" fill="#0b212c" opacity="0.65"/>
+</svg>

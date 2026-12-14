@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Dawn over a calm sea with the lighthouse still burning">
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22364a"/>
+      <stop offset="0.45" stop-color="#8a6a63"/>
+      <stop offset="0.72" stop-color="#e2a96b"/>
+      <stop offset="1" stop-color="#f4d9a2"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c58d62"/>
+      <stop offset="0.5" stop-color="#4d6470"/>
+      <stop offset="1" stop-color="#132a34"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff2cc" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#ffd58a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffd58a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#dawn)"/>
+  <circle cx="1130" cy="560" r="220" fill="url(#sun)"/>
+  <path d="M0 560 L1600 560 L1600 900 L0 900 Z" fill="url(#water)"/>
+  <g stroke="#ffe3a9" stroke-opacity="0.35" stroke-width="4">
+    <path d="M900 590 L1320 590"/>
+    <path d="M960 630 L1260 630"/>
+    <path d="M1010 670 L1210 670"/>
+    <path d="M1040 710 L1180 710"/>
+  </g>
+  <path d="M1020 900 L1050 470 L1080 470 L1110 900 Z" fill="#11181c"/>
+  <path d="M1028 470 L1102 470 L1086 405 L1044 405 Z" fill="#182126"/>
+  <rect x="1048" y="412" width="34" height="34" fill="#ffe3a9" opacity="0.85"/>
+  <path d="M1044 405 L1086 405 L1065 382 Z" fill="#11181c"/>
+  <path d="M850 900 L1600 900 L1600 760 C1420 792 1280 748 1120 780 C1020 800 900 850 850 900 Z" fill="#0b1418" opacity="0.9"/>
+  <path d="M0 900 L760 900 L760 800 C620 820 500 800 380 824 C260 846 120 838 0 860 Z" fill="#0b1418" opacity="0.85"/>
+  <path d="M190 640 C260 630 300 646 360 636" fill="none" stroke="#f7e3b5" stroke-opacity="0.3" stroke-width="3"/>
+</svg>
