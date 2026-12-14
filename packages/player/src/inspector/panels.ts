@@ -202,6 +202,7 @@ export function renderStatePanel(
         try {
           const parsed = JSON.parse(input.value) as JsonValue;
           input.removeAttribute('aria-invalid');
+          input.removeAttribute('title');
           handlers.onSetVar(name, parsed);
         } catch {
           input.setAttribute('aria-invalid', 'true');
@@ -235,6 +236,8 @@ export function renderStatePanel(
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
         throw new Error('State must be a JSON object.');
       }
+      exportArea.removeAttribute('aria-invalid');
+      exportArea.removeAttribute('title');
       handlers.onImportState(parsed as JsonObject);
     } catch {
       exportArea.setAttribute('aria-invalid', 'true');

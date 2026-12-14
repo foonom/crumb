@@ -133,6 +133,58 @@ class FakeAudio implements AudioTrack {
   }
 }
 
+describe('player observation', () => {
+  it('notifies subscribers for session updates and after a load', () => {
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({
+      story: defineStory({
+        id: 'observe-story',
+        title: 'Observe Story',
+        start: 'start',
+        scenes: {
+          start: [narrate('One.'), choose([{ text: 'Next', to: 'ending' }])],
+          ending: [end('done')],
+        },
+      }),
+      mount,
+      config: { textSpeed: 'instant' },
+    });
+
+    const seen: Array<string | undefined> = [];
+    const unsubscribe = player.subscribe((snapshot) => {
+      seen.push(
+        snapshot.current?.kind === 'narrate' ? snapshot.current.text : snapshot.current?.kind,
+      );
+    });
+    expect(seen).toEqual([]);
+
+    const atNarration = player.serialize();
+    player.session.advance();
+    expect(seen).toEqual(['choice']);
+
+    player.load(atNarration);
+    expect(seen).toEqual(['choice', 'One.']);
+
+    unsubscribe();
+    player.session.advance();
+    expect(seen).toEqual(['choice', 'One.']);
+    player.unmount();
+  });
+
+  it('refreshes the renderer with the live snapshot', () => {
+    const { player } = setup();
+    const render = vi.spyOn(player.renderer, 'render');
+    const current = player.session.current;
+
+    player.refresh();
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(render.mock.calls[0]?.[0].current).toEqual(current);
+    expect(player.session.current).toEqual(current);
+    player.unmount();
+  });
+});
+
 describe('player audio and settings', () => {
   function audioSetup() {
     const tracks: FakeAudio[] = [];

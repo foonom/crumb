@@ -117,6 +117,32 @@ describe('inspector overlay', () => {
     expect(inspector.open).toBe(false);
   });
 
+  it('toggles with Ctrl+Shift+I but not while typing in a field', () => {
+    const { inspector } = setup({ hotkey: true });
+    const input = document.createElement('input');
+    document.body.append(input);
+
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'i',
+        ctrlKey: true,
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+    expect(inspector.open).toBe(false);
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'i',
+        ctrlKey: true,
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+    expect(inspector.open).toBe(true);
+  });
+
   it('edits, resets, exports, and imports variables', () => {
     const { player, inspector } = setup();
     inspector.openInspector();
@@ -149,6 +175,54 @@ describe('inspector overlay', () => {
 
     buttonWithText(inspector.element, 'Reset variables').click();
     expect(player.session.state.vars).toMatchObject({ gold: 2, name: 'Ada' });
+  });
+
+  it('rejects invalid imported state and clears the error after a valid import', () => {
+    const { player, inspector } = setup();
+    inspector.openInspector();
+
+    const area = inspector.element.querySelector<HTMLTextAreaElement>('[data-crumb-state-json]');
+    expect(area).not.toBeNull();
+    if (!area) {
+      return;
+    }
+    area.value = 'not-json';
+    buttonWithText(inspector.element, 'Import state').click();
+    expect(area.getAttribute('aria-invalid')).toBe('true');
+    expect(player.session.state.vars).toMatchObject({ gold: 2, name: 'Ada' });
+
+    area.value = '{"gold": 5}';
+    buttonWithText(inspector.element, 'Import state').click();
+    expect(player.session.state.vars).toMatchObject({ gold: 5 });
+    expect(
+      inspector.element.querySelector('[data-crumb-state-json]')?.hasAttribute('aria-invalid'),
+    ).toBe(false);
+  });
+
+  it('lists runtime errors in the console and clears them', () => {
+    const { inspector } = setup();
+    inspector.reportError(new Error('Choice index 9 is invalid.'));
+    inspector.openInspector();
+    inspector.element
+      .querySelector<HTMLButtonElement>('[data-crumb-inspector-tab="console"]')
+      ?.click();
+
+    expect(inspector.element.querySelector('[data-crumb-error]')?.textContent).toContain(
+      'Choice index 9 is invalid.',
+    );
+    buttonWithText(inspector.element, 'Clear').click();
+    expect(inspector.element.querySelector('[data-crumb-error]')).toBeNull();
+  });
+
+  it('shows the backlog', () => {
+    const { player, inspector } = setup();
+    advanceToChoice(player);
+    inspector.openInspector();
+    inspector.element
+      .querySelector<HTMLButtonElement>('[data-crumb-inspector-tab="backlog"]')
+      ?.click();
+
+    expect(inspector.element.textContent).toContain('Start.');
   });
 
   it('shows the scene graph, broken links, unreachable scenes, and jumps', () => {

@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M1 — Core runtime
-- **Task:** 2.7 — Inspector (next)
-- **Next:** 2.8 JS vertical slice
+- **Task:** 2.8 — JS vertical slice and end-to-end test (next)
+- **Next:** 3.1 YAML frontmatter and story config
 
 ## Status legend
 
@@ -44,7 +44,7 @@ Update this file at the end of every task, before committing.
 - [x] **2.4 Audio, settings, auto/skip**
 - [x] **2.5 Save/load, backlog, and rewind UI**
 - [x] **2.6 Responsive layout and accessibility**
-- [ ] **2.7 Inspector**
+- [x] **2.7 Inspector**
 - [ ] **2.8 JS vertical slice and end-to-end test**
 
 ## M3 — Markdown compiler
@@ -99,6 +99,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 2.4 | BGM/SFX manager with fades, per-channel volumes, first-gesture unlock, persisted settings, auto-advance, and skip-read driven by session seen flags; sfx events ride session snapshots, and `seen` is exposed on presentations. |
 | 2026-12-13 | 2.5 | Save menu (12 slots + autosave, import/export), backlog view with rewind buttons, confirmation dialog, live player load, and autosave that follows rewind while manual slots stay put. |
 | 2026-12-13 | 2.6 | Full-viewport safe-area layout, mobile bottom-sheet menu, focus traps and Escape handling, text scaling, 44px targets, and Playwright/axe coverage at phone and desktop sizes. |
+| 2026-12-14 | 2.7 | Dev-only inspector overlay with state edit/import/reset, scene graph with broken and unreachable links, timeline rewind, asset references, backlog, error console, `F2`/`Ctrl+Shift+I`, `window.__CRUMB__`, and a production-bundle exclusion test. |
 
 ## Working agreements
 
