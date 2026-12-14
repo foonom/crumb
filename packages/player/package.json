@@ -10,13 +10,18 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./inspector": {
+      "types": "./dist/inspector/index.d.ts",
+      "import": "./dist/inspector/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./inspector.css": "./dist/inspector/inspector.css"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsc -b tsconfig.json && node -e \"require('node:fs').copyFileSync('src/styles.css','dist/styles.css')\"",
+    "build": "tsc -b tsconfig.json && node -e \"const fs=require('node:fs');fs.mkdirSync('dist/inspector',{recursive:true});fs.copyFileSync('src/styles.css','dist/styles.css');fs.copyFileSync('src/inspector/inspector.css','dist/inspector/inspector.css')\"",
     "typecheck": "tsc -b tsconfig.json"
   },
   "dependencies": {

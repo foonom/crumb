@@ -43,6 +43,7 @@ export interface PlayerOptions {
 
 export interface Player {
   readonly element: HTMLElement;
+  readonly story: StoryDefinition;
   readonly session: Session;
   readonly renderer: PlayerRenderer;
   readonly config: PlayerConfig;
@@ -59,6 +60,10 @@ export interface Player {
   autosave(): Promise<void>;
   load(data: SaveData): void;
   rewindTo(timelineId: number): void;
+  /** Re-render the current snapshot without changing story state. */
+  refresh(): void;
+  /** Observe rendered snapshots, including after a load replaces the session. */
+  subscribe(listener: (snapshot: SessionSnapshot) => void): () => void;
   unmount(): void;
 }
 
@@ -97,6 +102,7 @@ export function createPlayer(options: PlayerOptions): Player {
 
   const autosaveId = options.autosaveId ?? AUTOSAVE_SLOT_ID;
   const autosaveEnabled = options.autosave ?? true;
+  const snapshotListeners = new Set<(snapshot: SessionSnapshot) => void>();
   let destroyed = false;
 
   let session = createSession(resolvedStory, sessionOptions);
@@ -225,6 +231,13 @@ export function createPlayer(options: PlayerOptions): Player {
     }
     auto.render(snapshot);
     renderer.render(snapshot);
+    for (const listener of [...snapshotListeners]) {
+      try {
+        listener(snapshot);
+      } catch (error) {
+        console.error('[crumb] player subscriber failed', error);
+      }
+    }
 
     if (autosaveEnabled && snapshot.current?.kind === 'choice') {
       void autosave().catch(() => {
@@ -329,6 +342,20 @@ export function createPlayer(options: PlayerOptions): Player {
     session.rewindTo(timelineId);
   }
 
+  function refresh(): void {
+    if (destroyed) {
+      return;
+    }
+    renderer.render(snapshotOf(session));
+  }
+
+  function subscribe(listener: (snapshot: SessionSnapshot) => void): () => void {
+    snapshotListeners.add(listener);
+    return () => {
+      snapshotListeners.delete(listener);
+    };
+  }
+
   function setAutoMode(mode: AdvanceMode): void {
     if (mode === 'auto') {
       settings.update({ autoAdvance: true, skipRead: false });
@@ -363,6 +390,7 @@ export function createPlayer(options: PlayerOptions): Player {
     get element() {
       return renderer.element;
     },
+    story: resolvedStory,
     get session() {
       return session;
     },
@@ -383,6 +411,8 @@ export function createPlayer(options: PlayerOptions): Player {
     autosave,
     load,
     rewindTo,
+    refresh,
+    subscribe,
     unmount,
   };
 }
