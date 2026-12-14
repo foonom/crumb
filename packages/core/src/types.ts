@@ -254,6 +254,8 @@ export interface StoryConfig {
   characters?: Record<string, CharacterDef>;
   player?: Partial<PlayerConfig>;
   build?: Partial<BuildConfig>;
+  /** Markdown only: project-relative module exporting handlers and components. */
+  extensions?: string;
   scenes?: Record<string, Command[]>;
   handlers?: Record<string, Handler>;
   components?: Record<string, ComponentDef>;

@@ -6,9 +6,9 @@ Update this file at the end of every task, before committing.
 
 ## Current position
 
-- **Milestone:** M2 — Player and inspector (complete)
-- **Task:** 2.8 — JS vertical slice and end-to-end test (complete)
-- **Next:** 3.1 YAML frontmatter and story config
+- **Milestone:** M3 — Markdown compiler
+- **Task:** 3.1 — YAML frontmatter and story config (complete)
+- **Next:** 3.2 Markdown scene and prose extraction
 
 ## Status legend
 
@@ -49,7 +49,7 @@ Update this file at the end of every task, before committing.
 
 ## M3 — Markdown compiler
 
-- [ ] **3.1 YAML frontmatter and story config**
+- [x] **3.1 YAML frontmatter and story config**
 - [ ] **3.2 Markdown scene and prose extraction**
 - [ ] **3.3 Choices, conditions, and directives**
 - [ ] **3.4 Expression parser, evaluator, and type checks**
@@ -101,6 +101,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 2.6 | Full-viewport safe-area layout, mobile bottom-sheet menu, focus traps and Escape handling, text scaling, 44px targets, and Playwright/axe coverage at phone and desktop sizes. |
 | 2026-12-14 | 2.7 | Dev-only inspector overlay with state edit/import/reset, scene graph with broken and unreachable links, timeline rewind, asset references, backlog, error console, `F2`/`Ctrl+Shift+I`, `window.__CRUMB__`, and a production-bundle exclusion test. |
 | 2026-12-14 | 2.8 | Playable `examples/lighthouse-js` slice with two branches, trust/key/lantern variables, conditional choices, resolved SVG/WAV assets, localStorage saves, and a lantern custom component. Added DOM component mounting, asset resolution hooks, transcript coverage, multi-web-server Playwright play/rewind/save/reload/load flow, audio-unlock and axe checks at phone and desktop sizes. |
+| 2026-12-14 | 3.1 | YAML 1.2 frontmatter extraction with BOM/CRLF handling, body line offsets, path locations, and a strict subset (no anchors, aliases, merge keys, block scalars, custom tags, duplicate keys, or multiple documents); schema validation with defaults, suggestions, JSON-compatible variables, project-relative extensions, `CRB010`/`CRB009` positions, and golden fixture coverage. |
 
 ## Working agreements
 
