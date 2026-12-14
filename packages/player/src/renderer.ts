@@ -9,12 +9,14 @@ import type {
 } from '@crumb/core';
 
 import { createStage } from './stage/stage';
+import { createBacklog } from './ui/backlog';
 import { createChoices } from './ui/choices';
 import { createDialogue } from './ui/dialogue';
 
 export interface RendererHandlers {
   onAdvance(): void;
   onChoose(index: number): void;
+  onRewind?(timelineId: number): void;
 }
 
 export interface RendererOptions extends RendererHandlers {
@@ -22,6 +24,7 @@ export interface RendererOptions extends RendererHandlers {
   theme: 'vn' | 'reader';
   characters?: Record<string, CharacterDef>;
   textSpeed?: TextSpeed;
+  rewindEnabled?: boolean;
   /** Called when narration/dialogue has fully revealed. */
   onRevealComplete?: () => void;
 }
@@ -37,6 +40,9 @@ export interface PlayerRenderer {
   renderStage(stage: StageState): void;
   renderChoices(options: readonly PresentedChoiceOption[]): void;
   renderBacklog(entries: readonly BacklogEntry[]): void;
+  openBacklog(): void;
+  closeBacklog(): void;
+  readonly backlogOpen: boolean;
   setTextSpeed(speed: TextSpeed): void;
   /** Complete an in-progress text reveal. Returns true when text was revealing. */
   completeReveal(): boolean;
@@ -85,8 +91,11 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
 
   const content = element('div', 'crumb-content');
 
-  const backlog = element('section', 'crumb-backlog');
-  backlog.dataset.crumbBacklog = 'true';
+  const backlogView = createBacklog({
+    rewindEnabled: options.rewindEnabled ?? false,
+    ...(options.onRewind === undefined ? {} : { onRewind: options.onRewind }),
+  });
+  const backlog = backlogView.element;
   backlog.hidden = true;
 
   const advance = element('button', 'crumb-advance');
@@ -154,15 +163,15 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   }
 
   function renderBacklog(entries: readonly BacklogEntry[]): void {
-    const list = element('ol', 'crumb-backlog-list');
-    for (const entry of entries) {
-      const item = element('li', 'crumb-backlog-entry');
-      item.dataset.kind = entry.kind;
-      const label = entry.speaker ? `${entry.speaker}: ` : '';
-      item.textContent = `${label}${entry.text}`;
-      list.append(item);
-    }
-    backlog.replaceChildren(list);
+    backlogView.render(entries);
+  }
+
+  function openBacklog(): void {
+    backlog.hidden = false;
+  }
+
+  function closeBacklog(): void {
+    backlog.hidden = true;
   }
 
   function setTextSpeed(speed: TextSpeed): void {
@@ -201,6 +210,7 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     dialogueView.destroy();
     choicesView.destroy();
     stageView.destroy();
+    backlogView.destroy();
     closeModal();
     root.remove();
     delete mount.dataset.crumbMounted;
@@ -215,6 +225,11 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     renderStage,
     renderChoices,
     renderBacklog,
+    openBacklog,
+    closeBacklog,
+    get backlogOpen() {
+      return !backlog.hidden;
+    },
     setTextSpeed,
     completeReveal,
     openModal,

@@ -1,17 +1,26 @@
 import type {
   PlayerConfig,
   ProgressStore,
+  SaveData,
   SaveStore,
   Session,
   SessionOptions,
+  SessionSnapshot,
   StoryDefinition,
 } from '@crumb/core';
-import { createMemoryProgressStore, createMemorySaveStore, createSession } from '@crumb/core';
+import {
+  createMemoryProgressStore,
+  createMemorySaveStore,
+  createSession,
+  loadSession,
+} from '@crumb/core';
 
 import { type AudioManager, type AudioManagerOptions, createAudioManager } from './audio';
 import { type AdvanceMode, createAutoAdvance } from './auto';
 import { createDomRenderer, type PlayerRenderer } from './renderer';
 import { createSettingsManager, type SettingsManager, type SettingsStore } from './settings';
+import { createRewindDialog } from './ui/rewind-dialog';
+import { AUTOSAVE_SLOT_ID } from './ui/save-menu';
 
 export interface PlayerOptions {
   story: StoryDefinition;
@@ -23,6 +32,9 @@ export interface PlayerOptions {
   seed?: number;
   timelineCap?: number;
   backlogCap?: number;
+  /** Autosave on every choice. Defaults to true. */
+  autosave?: boolean;
+  autosaveId?: string;
   /** Inject a prepared audio manager (for tests or host-specific playback). */
   audio?: AudioManager;
   audioOptions?: AudioManagerOptions;
@@ -37,8 +49,15 @@ export interface Player {
   readonly progressStore: ProgressStore;
   readonly settings: SettingsManager;
   readonly audio: AudioManager;
+  readonly autosaveId: string;
   readonly autoMode: AdvanceMode;
   setAutoMode(mode: AdvanceMode): void;
+  serialize(): SaveData;
+  saveSlot(slotId: string): Promise<void>;
+  loadSlot(slotId: string): Promise<boolean>;
+  autosave(): Promise<void>;
+  load(data: SaveData): void;
+  rewindTo(timelineId: number): void;
   unmount(): void;
 }
 
@@ -75,8 +94,12 @@ export function createPlayer(options: PlayerOptions): Player {
     sessionOptions.backlogCap = options.backlogCap;
   }
 
-  const session = createSession(resolvedStory, sessionOptions);
+  const autosaveId = options.autosaveId ?? AUTOSAVE_SLOT_ID;
+  const autosaveEnabled = options.autosave ?? true;
   let destroyed = false;
+
+  let session = createSession(resolvedStory, sessionOptions);
+  let unsubscribeSession: () => void = () => {};
 
   function advance(): void {
     if (destroyed) {
@@ -115,8 +138,10 @@ export function createPlayer(options: PlayerOptions): Player {
     theme: config.presentation,
     characters: story.characters,
     textSpeed: config.textSpeed,
+    rewindEnabled: config.rewind !== 'off',
     onAdvance: advance,
     onChoose: choose,
+    onRewind: requestRewind,
     onRevealComplete: () => {
       auto.revealComplete();
     },
@@ -138,7 +163,18 @@ export function createPlayer(options: PlayerOptions): Player {
   const unsubscribeSettings = settings.subscribe(applySettings);
   applySettings();
 
-  const unsubscribe = session.subscribe((snapshot) => {
+  function snapshotOf(current: Session): SessionSnapshot {
+    return {
+      current: current.current,
+      state: current.state,
+      stage: current.stage,
+      timeline: current.timeline,
+      backlog: current.backlog,
+      events: [],
+    };
+  }
+
+  function handleSnapshot(snapshot: SessionSnapshot): void {
     if (destroyed) {
       return;
     }
@@ -150,7 +186,46 @@ export function createPlayer(options: PlayerOptions): Player {
     }
     auto.render(snapshot);
     renderer.render(snapshot);
-  });
+
+    if (autosaveEnabled && snapshot.current?.kind === 'choice') {
+      void autosave().catch(() => {
+        // Autosave must never interrupt play; the next choice retries.
+      });
+    }
+  }
+
+  function bindSession(next: Session): void {
+    unsubscribeSession();
+    session = next;
+    unsubscribeSession = session.subscribe(handleSnapshot);
+    handleSnapshot(snapshotOf(session));
+  }
+
+  function requestRewind(timelineId: number): void {
+    if (destroyed || config.rewind === 'off') {
+      return;
+    }
+    const entry = session.backlog.find((candidate) => candidate.timelineId === timelineId);
+    if (!entry) {
+      return;
+    }
+    const dialog = createRewindDialog({
+      entry,
+      onConfirm() {
+        renderer.closeModal();
+        dialog.destroy();
+        session.rewindTo(timelineId);
+      },
+      onCancel() {
+        renderer.closeModal();
+        dialog.destroy();
+      },
+    });
+    renderer.openModal(dialog.element);
+    dialog.focus();
+  }
+
+  bindSession(session);
 
   const root = renderer.element;
   function unlockAudio(): void {
@@ -163,7 +238,7 @@ export function createPlayer(options: PlayerOptions): Player {
     session.start();
   } catch (error) {
     destroyed = true;
-    unsubscribe();
+    unsubscribeSession();
     unsubscribeSettings();
     root.removeEventListener('pointerdown', unlockAudio);
     root.removeEventListener('keydown', unlockAudio);
@@ -173,6 +248,44 @@ export function createPlayer(options: PlayerOptions): Player {
       audio.destroy();
     }
     throw error;
+  }
+
+  function serialize(): SaveData {
+    return session.serialize();
+  }
+
+  async function saveSlot(slotId: string): Promise<void> {
+    await saveStore.write(slotId, session.serialize());
+  }
+
+  async function loadSlot(slotId: string): Promise<boolean> {
+    const data = await saveStore.read(slotId);
+    if (!data) {
+      return false;
+    }
+    load(data);
+    return true;
+  }
+
+  async function autosave(): Promise<void> {
+    if (!autosaveEnabled || destroyed) {
+      return;
+    }
+    await saveStore.write(autosaveId, session.serialize());
+  }
+
+  function load(data: SaveData): void {
+    if (destroyed) {
+      return;
+    }
+    bindSession(loadSession(resolvedStory, data, sessionOptions));
+  }
+
+  function rewindTo(timelineId: number): void {
+    if (destroyed) {
+      return;
+    }
+    session.rewindTo(timelineId);
   }
 
   function setAutoMode(mode: AdvanceMode): void {
@@ -192,7 +305,7 @@ export function createPlayer(options: PlayerOptions): Player {
       return;
     }
     destroyed = true;
-    unsubscribe();
+    unsubscribeSession();
     unsubscribeSettings();
     root.removeEventListener('pointerdown', unlockAudio);
     root.removeEventListener('keydown', unlockAudio);
@@ -204,18 +317,29 @@ export function createPlayer(options: PlayerOptions): Player {
   }
 
   return {
-    element: renderer.element,
-    session,
+    get element() {
+      return renderer.element;
+    },
+    get session() {
+      return session;
+    },
     renderer,
     config,
     saveStore,
     progressStore,
     settings,
     audio,
+    autosaveId,
     get autoMode() {
       return auto.mode;
     },
     setAutoMode,
+    serialize,
+    saveSlot,
+    loadSlot,
+    autosave,
+    load,
+    rewindTo,
     unmount,
   };
 }

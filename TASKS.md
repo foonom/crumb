@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M1 — Core runtime
-- **Task:** 2.5 — Save/load, backlog, and rewind UI (next)
-- **Next:** 2.6 Responsive layout and accessibility
+- **Task:** 2.6 — Responsive layout and accessibility (next)
+- **Next:** 2.7 Inspector
 
 ## Status legend
 
@@ -42,7 +42,7 @@ Update this file at the end of every task, before committing.
 - [x] **2.2 Text, dialogue, and choices** — reveal, speaker label, keyboard choices
 - [x] **2.3 VN stage** — declarative background and sprite layers, reader degradation
 - [x] **2.4 Audio, settings, auto/skip**
-- [ ] **2.5 Save/load, backlog, and rewind UI**
+- [x] **2.5 Save/load, backlog, and rewind UI**
 - [ ] **2.6 Responsive layout and accessibility**
 - [ ] **2.7 Inspector**
 - [ ] **2.8 JS vertical slice and end-to-end test**
@@ -97,6 +97,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-13 | 2.2 | Timer-based text reveal with click-to-complete, speaker/ending labels, accessible choice group with roving focus, arrow/Home/End navigation, Enter/Space selection, and disabled-option skipping. |
 | 2026-12-13 | 2.3 | VN stage with declarative background/sprite layers, left/center/right slots, expression updates, reader-mode sprite suppression, motion-preference detection, and reduced-motion CSS. |
 | 2026-12-13 | 2.4 | BGM/SFX manager with fades, per-channel volumes, first-gesture unlock, persisted settings, auto-advance, and skip-read driven by session seen flags; sfx events ride session snapshots, and `seen` is exposed on presentations. |
+| 2026-12-13 | 2.5 | Save menu (12 slots + autosave, import/export), backlog view with rewind buttons, confirmation dialog, live player load, and autosave that follows rewind while manual slots stay put. |
 
 ## Working agreements
 

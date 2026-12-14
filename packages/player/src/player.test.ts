@@ -3,6 +3,7 @@
 import {
   choose,
   createMemoryProgressStore,
+  createMemorySaveStore,
   defineStory,
   end,
   music,
@@ -240,5 +241,156 @@ describe('player audio and settings', () => {
     expect(second.settings.settings.textSpeed).toBe('slow');
     expect(second.settings.settings.musicVolume).toBe(0.2);
     second.unmount();
+  });
+});
+
+describe('player save, load, and autosave', () => {
+  function branchStory() {
+    return defineStory({
+      id: 'branch-story',
+      title: 'Branch Story',
+      start: 'start',
+      scenes: {
+        start: [
+          choose([
+            { text: 'Left', to: 'left' },
+            { text: 'Right', to: 'right' },
+          ]),
+        ],
+        left: [narrate('Left.'), end('left-end')],
+        right: [narrate('Right.'), end('right-end')],
+      },
+    });
+  }
+
+  function create(config: { autosave?: boolean } = {}) {
+    const saveStore = createMemorySaveStore();
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({
+      story: branchStory(),
+      mount,
+      saveStore,
+      config: { textSpeed: 'instant' },
+      ...(config.autosave === undefined ? {} : { autosave: config.autosave }),
+    });
+    return { player, saveStore };
+  }
+
+  it('loads a manual save into the live player and leaves the slot untouched', async () => {
+    const { player, saveStore } = create({ autosave: false });
+    await player.saveSlot('slot-1');
+    const saved = await saveStore.read('slot-1');
+
+    player.session.choose(0);
+    expect(player.session.current).toMatchObject({ kind: 'narrate', text: 'Left.' });
+
+    expect(await player.loadSlot('slot-1')).toBe(true);
+    expect(player.session.current).toMatchObject({ kind: 'choice' });
+    expect(player.element.querySelectorAll('[data-choice-index]')).toHaveLength(2);
+
+    player.session.choose(1);
+    expect(player.session.current).toMatchObject({ kind: 'narrate', text: 'Right.' });
+    expect(await saveStore.read('slot-1')).toEqual(saved);
+    player.unmount();
+  });
+
+  it('returns false for a missing slot and rejects corrupt data on load', async () => {
+    const { player, saveStore } = create({ autosave: false });
+    expect(await player.loadSlot('missing')).toBe(false);
+
+    const save = player.serialize();
+    save.state.scene = 'missing-scene';
+    await saveStore.write('broken', save);
+    expect(() => player.load(save)).toThrow('Cannot load save');
+    player.unmount();
+  });
+
+  it('autosaves choices and follows a rewind, while manual saves stay put', async () => {
+    const saveStore = createMemorySaveStore();
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const story = defineStory({
+      id: 'autosave-story',
+      title: 'Autosave Story',
+      start: 'start',
+      scenes: {
+        start: [choose([{ text: 'Next', to: 'second' }])],
+        second: [narrate('Second.'), choose([{ text: 'End', to: 'ending' }])],
+        ending: [end('done')],
+      },
+    });
+    const player = createPlayer({
+      story,
+      mount,
+      saveStore,
+      config: { textSpeed: 'instant' },
+    });
+
+    await vi.waitFor(async () => {
+      expect((await saveStore.read(player.autosaveId))?.timeline).toHaveLength(1);
+    });
+    player.session.choose(0);
+    player.session.advance();
+    expect(player.session.current).toMatchObject({ kind: 'choice' });
+    const firstTimelineId = player.session.timeline[0]?.id as number;
+
+    await vi.waitFor(async () => {
+      expect((await saveStore.read(player.autosaveId))?.timeline).toHaveLength(2);
+    });
+    await player.saveSlot('slot-1');
+    const manual = await saveStore.read('slot-1');
+
+    player.rewindTo(firstTimelineId);
+    expect(player.session.timeline).toHaveLength(1);
+    await vi.waitFor(async () => {
+      expect((await saveStore.read(player.autosaveId))?.timeline).toHaveLength(1);
+    });
+    expect(await saveStore.read('slot-1')).toEqual(manual);
+    player.unmount();
+  });
+});
+
+describe('player rewind UI', () => {
+  it('asks for confirmation from the backlog and rewinds on confirm', () => {
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const saveStore = createMemorySaveStore();
+    const player = createPlayer({
+      story: defineStory({
+        id: 'rewind-ui-story',
+        title: 'Rewind UI Story',
+        start: 'start',
+        scenes: {
+          start: [choose([{ text: 'Next', to: 'second' }])],
+          second: [narrate('Second.'), choose([{ text: 'End', to: 'ending' }])],
+          ending: [end('done')],
+        },
+      }),
+      mount,
+      saveStore,
+      config: { textSpeed: 'instant' },
+    });
+
+    player.session.choose(0);
+    player.session.advance();
+    expect(player.session.current).toMatchObject({ kind: 'choice' });
+    const firstTimelineId = player.session.timeline[0]?.id as number;
+
+    player.renderer.openBacklog();
+    const rewindButton = player.element.querySelector<HTMLButtonElement>(
+      `[data-rewind-id="${firstTimelineId}"]`,
+    );
+    expect(rewindButton).not.toBeNull();
+    rewindButton?.click();
+
+    const dialog = player.element.querySelector('[data-crumb-rewind-dialog]');
+    expect(dialog).not.toBeNull();
+    player.element.querySelector<HTMLButtonElement>('.crumb-rewind-confirm')?.click();
+
+    expect(player.session.current).toMatchObject({ kind: 'choice' });
+    expect(player.session.timeline).toHaveLength(1);
+    expect(player.element.querySelector('[data-crumb-modal]')?.hasAttribute('hidden')).toBe(true);
+    player.unmount();
   });
 });
