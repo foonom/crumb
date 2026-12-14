@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M3 — Markdown compiler
-- **Task:** 3.4 — Expression parser, evaluator, and type checks (complete)
-- **Next:** 3.5 Source maps, diagnostics, and structural lint
+- **Task:** 3.5 — Source maps, diagnostics, and structural lint (complete)
+- **Next:** 3.6 Vite plugin and hot reload
 
 ## Status legend
 
@@ -53,7 +53,7 @@ Update this file at the end of every task, before committing.
 - [x] **3.2 Markdown scene and prose extraction**
 - [x] **3.3 Choices, conditions, and directives**
 - [x] **3.4 Expression parser, evaluator, and type checks**
-- [ ] **3.5 Source maps, diagnostics, and structural lint**
+- [x] **3.5 Source maps, diagnostics, and structural lint**
 - [ ] **3.6 Vite plugin and hot reload**
 - [ ] **3.7 Markdown release example and equivalence test**
 
@@ -105,6 +105,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-14 | 3.2 | Line-oriented Markdown subset parser with heading/paragraph/list/directive/rule blocks, comment and CRLF handling, exact body line offsets, slug and `{#id}` scene IDs, prose narration/dialogue compilation, display-name speaker resolution with `CRB013` warnings, duplicate-scene `CRB002` errors, and golden fixture location coverage. |
 | 2026-12-14 | 3.3 | Choice groups with conditions and per-choice effects, nested `::if`/`::else`/`::endif` lowering, every v0.1 directive mapped to JS helper command shapes, JSON-literal versus expression `::set` values, structural `CRB008` diagnostics, a Pratt expression parser for conditions, and golden `commands.json` equivalence. |
 | 2026-12-14 | 3.4 | Pratt parser for the shared `ExpressionNode` AST with a documented operator table, string/number/boolean literals, built-in function calls, property-access and arbitrary-call rejection, token-precise `CRB004` syntax diagnostics, expression span tracking, `CRB003`/`CRB004` static type checks against frontmatter `vars`, compiler-side evaluation that delegates to the core runtime, deterministic `chance()` via the seeded RNG, and Markdown condition/`::set` type-check integration. |
+| 2026-12-14 | 3.5 | Stable diagnostic construction, dedupe/sort, and versioned JSON reports; structural lint over core validation plus missing assets (`CRB007`), direct `Math.random`/`Date.now` source scanning (`CRB012`), unused variables (`CRB015`), and missing endings (`CRB016`); and a `story.index.json` builder that strips effects, renders conditions as source text, and matches the golden lighthouse index. |
 
 ## Working agreements
 

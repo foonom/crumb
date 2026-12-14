@@ -113,6 +113,7 @@ export interface ExpressionSpan {
 
 const NODE_SPANS = new WeakMap<ExpressionNode, ExpressionSpan>();
 const OPERATOR_SPANS = new WeakMap<ExpressionNode, ExpressionSpan>();
+const NODE_TEXT = new WeakMap<ExpressionNode, string>();
 
 function locateNode<T extends ExpressionNode>(node: T, start: number, end: number): T {
   NODE_SPANS.set(node, { start, end });
@@ -127,6 +128,11 @@ export function getExpressionSpan(node: ExpressionNode): ExpressionSpan | undefi
 /** Source offsets for the operator of a unary or binary node. */
 export function getExpressionOperatorSpan(node: ExpressionNode): ExpressionSpan | undefined {
   return OPERATOR_SPANS.get(node);
+}
+
+/** Original expression text for a root node produced by the parser. */
+export function getExpressionText(node: ExpressionNode): string | undefined {
+  return NODE_TEXT.get(node);
 }
 
 function expressionDiagnostic(
@@ -516,7 +522,9 @@ export function tryParseExpression(
 
   try {
     const parser = new Parser(text, tokenized.tokens, source);
-    return { node: parser.parse(), diagnostics: [] };
+    const node = parser.parse();
+    NODE_TEXT.set(node, text);
+    return { node, diagnostics: [] };
   } catch (error) {
     if (error instanceof ExpressionParseError) {
       return { diagnostics: error.diagnostics };

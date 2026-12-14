@@ -11,7 +11,7 @@ import {
 
 import { validateStoryConfig } from '../config';
 import { inferVariableTypes, type VariableTypes } from '../expressions/types';
-import { parseFrontmatter } from '../frontmatter';
+import { type FrontmatterResult, parseFrontmatter } from '../frontmatter';
 import { compileChoiceGroup } from './choices';
 import { compileParagraph } from './dialogue';
 import { compileCondition, compileDirective } from './directives';
@@ -318,6 +318,10 @@ export interface MarkdownCompilation {
   scenes: Record<string, Command[]>;
   sceneList: MarkdownScene[];
   document: MarkdownDocument;
+  /** Original Markdown source, including frontmatter. */
+  source: string;
+  /** Parsed frontmatter, retained for path locations in later lint passes. */
+  frontmatter: FrontmatterResult;
   body: string;
   lineOffset: number;
   diagnostics: Diagnostic[];
@@ -358,6 +362,8 @@ export function compileMarkdown(
     scenes: extraction.scenes,
     sceneList: extraction.sceneList,
     document,
+    source,
+    frontmatter,
     body: frontmatter.body,
     lineOffset: frontmatter.lineOffset,
     diagnostics,
