@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M3 — Markdown compiler
-- **Task:** 3.1 — YAML frontmatter and story config (complete)
-- **Next:** 3.2 Markdown scene and prose extraction
+- **Task:** 3.2 — Markdown scene and prose extraction (complete)
+- **Next:** 3.3 Choices, conditions, and directives
 
 ## Status legend
 
@@ -50,7 +50,7 @@ Update this file at the end of every task, before committing.
 ## M3 — Markdown compiler
 
 - [x] **3.1 YAML frontmatter and story config**
-- [ ] **3.2 Markdown scene and prose extraction**
+- [x] **3.2 Markdown scene and prose extraction**
 - [ ] **3.3 Choices, conditions, and directives**
 - [ ] **3.4 Expression parser, evaluator, and type checks**
 - [ ] **3.5 Source maps, diagnostics, and structural lint**
@@ -102,6 +102,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-14 | 2.7 | Dev-only inspector overlay with state edit/import/reset, scene graph with broken and unreachable links, timeline rewind, asset references, backlog, error console, `F2`/`Ctrl+Shift+I`, `window.__CRUMB__`, and a production-bundle exclusion test. |
 | 2026-12-14 | 2.8 | Playable `examples/lighthouse-js` slice with two branches, trust/key/lantern variables, conditional choices, resolved SVG/WAV assets, localStorage saves, and a lantern custom component. Added DOM component mounting, asset resolution hooks, transcript coverage, multi-web-server Playwright play/rewind/save/reload/load flow, audio-unlock and axe checks at phone and desktop sizes. |
 | 2026-12-14 | 3.1 | YAML 1.2 frontmatter extraction with BOM/CRLF handling, body line offsets, path locations, and a strict subset (no anchors, aliases, merge keys, block scalars, custom tags, duplicate keys, or multiple documents); schema validation with defaults, suggestions, JSON-compatible variables, project-relative extensions, `CRB010`/`CRB009` positions, and golden fixture coverage. |
+| 2026-12-14 | 3.2 | Line-oriented Markdown subset parser with heading/paragraph/list/directive/rule blocks, comment and CRLF handling, exact body line offsets, slug and `{#id}` scene IDs, prose narration/dialogue compilation, display-name speaker resolution with `CRB013` warnings, duplicate-scene `CRB002` errors, and golden fixture location coverage. |
 
 ## Working agreements
 
