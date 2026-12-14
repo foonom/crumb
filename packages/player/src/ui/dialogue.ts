@@ -5,11 +5,13 @@ import { createTextReveal } from './text-reveal';
 export interface DialogueOptions {
   characters?: Record<string, CharacterDef>;
   textSpeed?: TextSpeed;
+  onRevealComplete?: () => void;
 }
 
 export interface DialogueView {
   readonly element: HTMLElement;
   render(presentation: Presentation | null): void;
+  setTextSpeed(speed: TextSpeed): void;
   /** Complete an in-progress reveal. Returns true when text was revealing. */
   completeReveal(): boolean;
   readonly revealing: boolean;
@@ -45,7 +47,11 @@ export function createDialogue(options: DialogueOptions = {}): DialogueView {
 
   element.append(speaker, text, ending);
 
-  const reveal = createTextReveal({ element: text, speed: textSpeed });
+  const reveal = createTextReveal({
+    element: text,
+    speed: textSpeed,
+    ...(options.onRevealComplete === undefined ? {} : { onComplete: options.onRevealComplete }),
+  });
 
   function reset(): void {
     speaker.textContent = '';
@@ -90,6 +96,10 @@ export function createDialogue(options: DialogueOptions = {}): DialogueView {
     return reveal.complete();
   }
 
+  function setTextSpeed(speed: TextSpeed): void {
+    reveal.setSpeed(speed);
+  }
+
   function destroy(): void {
     reveal.destroy();
     element.remove();
@@ -98,6 +108,7 @@ export function createDialogue(options: DialogueOptions = {}): DialogueView {
   return {
     element,
     render,
+    setTextSpeed,
     completeReveal,
     get revealing() {
       return reveal.revealing;

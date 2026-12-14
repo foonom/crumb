@@ -9,10 +9,13 @@ const MILLISECONDS_PER_CHARACTER: Record<Exclude<TextSpeed, 'instant'>, number> 
 export interface TextRevealOptions {
   element: HTMLElement;
   speed?: TextSpeed;
+  /** Called when the full text becomes visible, including instant reveals. */
+  onComplete?: () => void;
 }
 
 export interface TextReveal {
   setText(text: string, speed?: TextSpeed): void;
+  setSpeed(speed: TextSpeed): void;
   /** Complete an in-progress reveal. Returns true when text was revealing. */
   complete(): boolean;
   readonly revealing: boolean;
@@ -40,9 +43,13 @@ export function createTextReveal(options: TextRevealOptions): TextReveal {
   }
 
   function finish(): void {
+    const wasRevealing = visibleCharacters < fullText.length;
     cancelTimer();
     visibleCharacters = fullText.length;
     element.textContent = fullText;
+    if (wasRevealing && fullText.length > 0) {
+      options.onComplete?.();
+    }
   }
 
   function tick(): void {
@@ -79,6 +86,16 @@ export function createTextReveal(options: TextRevealOptions): TextReveal {
     schedule();
   }
 
+  function setSpeed(nextSpeed: TextSpeed): void {
+    if (destroyed) {
+      return;
+    }
+    speed = nextSpeed;
+    if (speed === 'instant' && visibleCharacters < fullText.length) {
+      finish();
+    }
+  }
+
   function complete(): boolean {
     if (destroyed || visibleCharacters >= fullText.length) {
       return false;
@@ -95,6 +112,7 @@ export function createTextReveal(options: TextRevealOptions): TextReveal {
 
   return {
     setText,
+    setSpeed,
     complete,
     get revealing() {
       return visibleCharacters < fullText.length;

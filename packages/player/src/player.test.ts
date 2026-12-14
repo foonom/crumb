@@ -1,9 +1,20 @@
 // @vitest-environment happy-dom
 
-import { choose, defineStory, end, narrate, say } from '@crumb/core';
+import {
+  choose,
+  createMemoryProgressStore,
+  defineStory,
+  end,
+  music,
+  narrate,
+  say,
+  sfx,
+} from '@crumb/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { type AudioTrack, createAudioManager } from './audio';
 import { createPlayer } from './player';
+import { createMemorySettingsStore } from './settings';
 
 function makeStory() {
   return defineStory({
@@ -43,6 +54,7 @@ function text(mount: HTMLElement): string {
 
 afterEach(() => {
   document.body.replaceChildren();
+  vi.useRealTimers();
 });
 
 describe('player shell', () => {
@@ -105,5 +117,128 @@ describe('player shell', () => {
     advance?.click();
     expect(spy).not.toHaveBeenCalled();
     expect(() => player.unmount()).not.toThrow();
+  });
+});
+
+class FakeAudio implements AudioTrack {
+  src: string;
+  loop = false;
+  volume = 1;
+  currentTime = 0;
+  play = vi.fn(() => Promise.resolve());
+  pause = vi.fn();
+  constructor(src: string) {
+    this.src = src;
+  }
+}
+
+describe('player audio and settings', () => {
+  function audioSetup() {
+    const tracks: FakeAudio[] = [];
+    const audio = createAudioManager({
+      createTrack(src) {
+        const track = new FakeAudio(src);
+        tracks.push(track);
+        return track;
+      },
+    });
+    return { audio, tracks };
+  }
+
+  it('plays story music and sfx, then unlocks music on the first gesture', () => {
+    const { audio, tracks } = audioSetup();
+    const story = defineStory({
+      id: 'audio-story',
+      title: 'Audio Story',
+      start: 'start',
+      scenes: { start: [music('theme'), sfx('door'), narrate('Listen.'), end('done')] },
+    });
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({ story, mount, audio });
+
+    expect(tracks[0]).toMatchObject({ src: 'theme', loop: true });
+    expect(tracks[0]?.play).not.toHaveBeenCalled();
+    expect(tracks[1]).toMatchObject({ src: 'door', loop: false });
+    expect(tracks[1]?.play).toHaveBeenCalledTimes(1);
+
+    player.element.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(audio.unlocked).toBe(true);
+    expect(tracks[0]?.play).toHaveBeenCalledTimes(1);
+    player.unmount();
+  });
+
+  it('auto-advances after the configured delay', () => {
+    vi.useFakeTimers();
+    const { audio } = audioSetup();
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({
+      story: defineStory({
+        id: 'auto-player',
+        title: 'Auto Player',
+        start: 'start',
+        scenes: { start: [narrate('One.'), narrate('Two.'), end('done')] },
+      }),
+      mount,
+      audio,
+      config: { textSpeed: 'instant' },
+    });
+
+    player.setAutoMode('auto');
+    expect(player.autoMode).toBe('auto');
+    vi.advanceTimersByTime(1499);
+    expect(player.session.current).toMatchObject({ text: 'One.' });
+    vi.advanceTimersByTime(1);
+    expect(player.session.current).toMatchObject({ text: 'Two.' });
+    player.unmount();
+  });
+
+  it('skips only text the reader has already seen', () => {
+    vi.useFakeTimers();
+    const { audio } = audioSetup();
+    const progress = createMemoryProgressStore(['text:start:0']);
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const player = createPlayer({
+      story: defineStory({
+        id: 'skip-player',
+        title: 'Skip Player',
+        start: 'start',
+        scenes: { start: [narrate('Read.'), narrate('New.'), end('done')] },
+      }),
+      mount,
+      audio,
+      progressStore: progress,
+      config: { textSpeed: 'instant' },
+    });
+
+    player.setAutoMode('skip');
+    expect(player.settings.settings.skipRead).toBe(true);
+    vi.advanceTimersByTime(0);
+    expect(player.session.current).toMatchObject({ text: 'New.' });
+    expect(player.settings.settings.skipRead).toBe(false);
+    expect(player.autoMode).toBe('off');
+    player.unmount();
+  });
+
+  it('persists settings across player instances', () => {
+    const store = createMemorySettingsStore();
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const base = {
+      story: makeStory(),
+      mount,
+      audio: audioSetup().audio,
+      settingsStore: store,
+    };
+    const first = createPlayer(base);
+    first.settings.update({ textSpeed: 'slow', musicVolume: 0.2 });
+    first.unmount();
+
+    const second = createPlayer(base);
+    expect(second.settings.settings.textSpeed).toBe('slow');
+    expect(second.settings.settings.musicVolume).toBe(0.2);
+    second.unmount();
   });
 });

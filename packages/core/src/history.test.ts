@@ -87,6 +87,26 @@ describe('visited and seen', () => {
     expect(progress.isSeen('scene:ending')).toBe(true);
   });
 
+  it('marks presentations as seen on replay and keeps progress across sessions', () => {
+    const progress = createMemoryProgressStore();
+    const story = makeStory({
+      scenes: {
+        start: [narrate('Read me.'), say('mara', 'Again.'), end('done')],
+      },
+    });
+    const first = createSession(story, { seed: 1, progress });
+    first.start();
+    expect(first.current).toMatchObject({ kind: 'narrate', seen: false });
+    first.advance();
+    expect(first.current).toMatchObject({ kind: 'say', seen: false });
+
+    const second = createSession(story, { seed: 1, progress });
+    second.start();
+    expect(second.current).toMatchObject({ kind: 'narrate', seen: true });
+    second.advance();
+    expect(second.current).toMatchObject({ kind: 'say', seen: true });
+  });
+
   it('exposes seen() to expressions', () => {
     const story = makeStory({
       scenes: {

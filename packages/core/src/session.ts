@@ -31,6 +31,7 @@ import type {
   SaveData,
   SayPresentation,
   Session,
+  SessionEvent,
   SessionListener,
   SessionOptions,
   SessionSnapshot,
@@ -104,6 +105,7 @@ function createSessionInternal(
   let current: Presentation | null = null;
   let currentChoices: VisibleChoice[] = [];
   let currentTimelineId: number | null = null;
+  let pendingEvents: SessionEvent[] = [];
   let started = false;
   let restoring = false;
   let presentFromTimeline = false;
@@ -205,33 +207,37 @@ function createSessionInternal(
   }
 
   function presentNarrate(text: string, source?: SourceLocation): void {
+    const scene = authorSceneOf(state.scene);
+    const seen = progress.isSeen(textSeenKey(scene, state.pc));
     const presentation: NarratePresentation = {
       kind: 'narrate',
       id: `p${nextPresentationId}`,
       text,
+      seen,
       ...(source === undefined ? {} : { source }),
     };
     nextPresentationId += 1;
     current = presentation;
     if (!restoring) {
-      const scene = authorSceneOf(state.scene);
       progress.markSeen(textSeenKey(scene, state.pc));
       addBacklog({ kind: 'narrate', scene, text });
     }
   }
 
   function presentSay(speaker: string, text: string, source?: SourceLocation): void {
+    const scene = authorSceneOf(state.scene);
+    const seen = progress.isSeen(textSeenKey(scene, state.pc));
     const presentation: SayPresentation = {
       kind: 'say',
       id: `p${nextPresentationId}`,
       speaker,
       text,
+      seen,
       ...(source === undefined ? {} : { source }),
     };
     nextPresentationId += 1;
     current = presentation;
     if (!restoring) {
-      const scene = authorSceneOf(state.scene);
       progress.markSeen(textSeenKey(scene, state.pc));
       addBacklog({ kind: 'say', scene, text, speaker });
     }
@@ -429,6 +435,13 @@ function createSessionInternal(
           state.pc += 1;
           break;
         case 'sfx':
+          pendingEvents.push({
+            type: 'sfx',
+            asset: command.asset,
+            ...(command.source === undefined ? {} : { source: command.source }),
+          });
+          state.pc += 1;
+          break;
         case 'wait':
           state.pc += 1;
           break;
@@ -475,9 +488,11 @@ function createSessionInternal(
 
   function notify(): void {
     if (listeners.size === 0) {
+      pendingEvents = [];
       return;
     }
     const snapshot = takeSnapshot();
+    pendingEvents = [];
     for (const listener of [...listeners]) {
       listener(snapshot);
     }
@@ -490,6 +505,7 @@ function createSessionInternal(
       stage: cloneStageState(stage),
       timeline: structuredClone(timeline),
       backlog: structuredClone(backlog),
+      events: structuredClone(pendingEvents),
     };
   }
 

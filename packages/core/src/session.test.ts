@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSession } from './session';
+import { createSession, createSessionFromRestore } from './session';
 import {
   bg,
   choose,
@@ -15,6 +15,7 @@ import {
   run,
   say,
   set,
+  sfx,
   show,
   stopMusic,
   wait,
@@ -230,5 +231,47 @@ describe('session presentation loop', () => {
       scenes: { start: [narrate('A'), say('mara', 'B'), end('done')] },
     });
     expect(text(story)).toEqual(['A', 'B']);
+  });
+});
+
+describe('session events', () => {
+  it('delivers sfx events once, alongside the next presentation', () => {
+    const story = makeStory({
+      scenes: { start: [sfx('creak'), narrate('The door opens.'), end('done')] },
+    });
+    const session = createSession(story, { seed: 1 });
+    const snapshots: { events: readonly { type: string; asset: string }[]; text?: string }[] = [];
+    session.subscribe((snapshot) => {
+      snapshots.push({
+        events: snapshot.events,
+        ...(snapshot.current?.kind === 'narrate' ? { text: snapshot.current.text } : {}),
+      });
+    });
+    session.start();
+
+    expect(snapshots).toHaveLength(1);
+    expect(snapshots[0]?.events).toEqual([{ type: 'sfx', asset: 'creak' }]);
+    expect(snapshots[0]?.text).toBe('The door opens.');
+
+    session.advance();
+    expect(snapshots[1]?.events).toEqual([]);
+  });
+
+  it('does not replay sfx while restoring a save', () => {
+    const story = makeStory({
+      scenes: { start: [sfx('creak'), narrate('The door opens.'), end('done')] },
+    });
+    const original = createSession(story, { seed: 1 });
+    original.start();
+    const save = original.serialize();
+    const events: string[] = [];
+    const restored = createSessionFromRestore(story, save, { seed: 1 });
+    restored.subscribe((snapshot) => {
+      events.push(...snapshot.events.map((event) => event.asset));
+    });
+    expect('events' in save).toBe(false);
+    expect(restored.current).toMatchObject({ kind: 'narrate', text: 'The door opens.' });
+    restored.advance();
+    expect(events).toEqual([]);
   });
 });

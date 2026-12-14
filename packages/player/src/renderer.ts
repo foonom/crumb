@@ -22,6 +22,8 @@ export interface RendererOptions extends RendererHandlers {
   theme: 'vn' | 'reader';
   characters?: Record<string, CharacterDef>;
   textSpeed?: TextSpeed;
+  /** Called when narration/dialogue has fully revealed. */
+  onRevealComplete?: () => void;
 }
 
 /**
@@ -35,6 +37,9 @@ export interface PlayerRenderer {
   renderStage(stage: StageState): void;
   renderChoices(options: readonly PresentedChoiceOption[]): void;
   renderBacklog(entries: readonly BacklogEntry[]): void;
+  setTextSpeed(speed: TextSpeed): void;
+  /** Complete an in-progress text reveal. Returns true when text was revealing. */
+  completeReveal(): boolean;
   openModal(content: HTMLElement): void;
   closeModal(): void;
   destroy(): void;
@@ -58,6 +63,9 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   const dialogueView = createDialogue({
     characters,
     ...(options.textSpeed === undefined ? {} : { textSpeed: options.textSpeed }),
+    ...(options.onRevealComplete === undefined
+      ? {}
+      : { onRevealComplete: options.onRevealComplete }),
   });
   const dialogue = dialogueView.element;
   const choicesView = createChoices({
@@ -157,6 +165,14 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     backlog.replaceChildren(list);
   }
 
+  function setTextSpeed(speed: TextSpeed): void {
+    dialogueView.setTextSpeed(speed);
+  }
+
+  function completeReveal(): boolean {
+    return dialogueView.completeReveal();
+  }
+
   function openModal(modalContent: HTMLElement): void {
     modalBody.replaceChildren(modalContent);
     modal.hidden = false;
@@ -199,6 +215,8 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     renderStage,
     renderChoices,
     renderBacklog,
+    setTextSpeed,
+    completeReveal,
     openModal,
     closeModal,
     destroy,

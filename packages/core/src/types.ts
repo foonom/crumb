@@ -303,6 +303,8 @@ export interface ComponentDef {
 export interface PresentationBase {
   id: string;
   source?: SourceLocation;
+  /** True when this line was read before the current session reached it. */
+  seen?: boolean;
 }
 
 export interface NarratePresentation extends PresentationBase {
@@ -408,7 +410,18 @@ export interface SessionSnapshot {
   stage: StageState;
   timeline: readonly TimelineEntry[];
   backlog: readonly BacklogEntry[];
+  /** One-shot commands handled since the previous notification (for example SFX). */
+  events: readonly SessionEvent[];
 }
+
+/** Transient runtime events that are not part of saved state. */
+export interface SfxSessionEvent {
+  type: 'sfx';
+  asset: string;
+  source?: SourceLocation;
+}
+
+export type SessionEvent = SfxSessionEvent;
 
 export type SessionListener = (snapshot: SessionSnapshot) => void;
 
