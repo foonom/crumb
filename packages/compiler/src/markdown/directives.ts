@@ -19,6 +19,7 @@ import type {
 } from '@crumb/core';
 
 import { parseExpression, parseJsonLiteral } from '../expressions/parser';
+import { typeCheckExpression, type VariableTypes } from '../expressions/types';
 import type { MarkdownDirective } from './parse';
 
 export interface DirectiveCompilation {
@@ -49,16 +50,20 @@ function expressionDiagnostics(
   text: string,
   directive: MarkdownDirective,
   offset = 0,
+  variables?: VariableTypes,
 ): { node?: ExpressionNode; diagnostics: Diagnostic[] } {
   try {
-    return {
-      node: parseExpression(text, {
-        file: directive.source.file,
-        line: directive.source.line,
-        column: directive.column + offset,
-      }),
-      diagnostics: [],
+    const source = {
+      file: directive.source.file,
+      line: directive.source.line,
+      column: directive.column + offset,
     };
+    const node = parseExpression(text, source);
+    const diagnostics =
+      variables === undefined
+        ? []
+        : typeCheckExpression(node, { types: variables, source, text }).diagnostics;
+    return { node, diagnostics };
   } catch (error) {
     if (
       typeof error === 'object' &&
@@ -111,7 +116,7 @@ function requireArgument(
   return true;
 }
 
-function compileSet(directive: MarkdownDirective): DirectiveCompilation {
+function compileSet(directive: MarkdownDirective, variables?: VariableTypes): DirectiveCompilation {
   const diagnostics: Diagnostic[] = [];
   const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*(=|\+=|-=)\s*([\s\S]+)$/.exec(directive.argument);
   if (!match) {
@@ -134,7 +139,8 @@ function compileSet(directive: MarkdownDirective): DirectiveCompilation {
   if (literal.ok && literal.value !== undefined) {
     value = literal.value;
   } else {
-    const parsed = expressionDiagnostics(rawValue, directive);
+    const valueOffset = Math.max(directive.raw.lastIndexOf(rawValue), 0);
+    const parsed = expressionDiagnostics(rawValue, directive, valueOffset, variables);
     diagnostics.push(...parsed.diagnostics);
     if (parsed.node === undefined) {
       return { diagnostics };
@@ -267,7 +273,10 @@ export function isStructuralDirective(name: string): boolean {
  * helpers produce. `::if`, `::else`, and `::endif` are handled by the scene
  * compiler because they control a block of commands.
  */
-export function compileDirective(directive: MarkdownDirective): DirectiveCompilation {
+export function compileDirective(
+  directive: MarkdownDirective,
+  variables?: VariableTypes,
+): DirectiveCompilation {
   if (directive.invalid) {
     return {
       diagnostics: [directiveError(directive, 'Invalid directive; expected "::name [argument]".')],
@@ -276,7 +285,7 @@ export function compileDirective(directive: MarkdownDirective): DirectiveCompila
 
   switch (directive.name) {
     case 'set':
-      return compileSet(directive);
+      return compileSet(directive, variables);
 
     case 'goto': {
       const diagnostics: Diagnostic[] = [];
@@ -434,16 +443,20 @@ export function compileCondition(
   text: string,
   location: ConditionLocation,
   offset = 0,
+  variables?: VariableTypes,
 ): { node?: ExpressionNode; diagnostics: Diagnostic[] } {
+  const source = {
+    file: location.source.file,
+    line: location.source.line,
+    column: location.column + offset,
+  };
   try {
-    return {
-      node: parseExpression(text, {
-        file: location.source.file,
-        line: location.source.line,
-        column: location.column + offset,
-      }),
-      diagnostics: [],
-    };
+    const node = parseExpression(text, source);
+    const diagnostics =
+      variables === undefined
+        ? []
+        : typeCheckExpression(node, { types: variables, source, text }).diagnostics;
+    return { node, diagnostics };
   } catch (error) {
     if (
       typeof error === 'object' &&

@@ -106,6 +106,29 @@ function offsetLocation(
   return { line, column };
 }
 
+export interface ExpressionSpan {
+  start: number;
+  end: number;
+}
+
+const NODE_SPANS = new WeakMap<ExpressionNode, ExpressionSpan>();
+const OPERATOR_SPANS = new WeakMap<ExpressionNode, ExpressionSpan>();
+
+function locateNode<T extends ExpressionNode>(node: T, start: number, end: number): T {
+  NODE_SPANS.set(node, { start, end });
+  return node;
+}
+
+/** Source offsets for an AST node produced by this parser, when available. */
+export function getExpressionSpan(node: ExpressionNode): ExpressionSpan | undefined {
+  return NODE_SPANS.get(node);
+}
+
+/** Source offsets for the operator of a unary or binary node. */
+export function getExpressionOperatorSpan(node: ExpressionNode): ExpressionSpan | undefined {
+  return OPERATOR_SPANS.get(node);
+}
+
 function expressionDiagnostic(
   text: string,
   start: number,
@@ -336,7 +359,11 @@ class Parser {
       }
       this.consume();
       const right = this.parseBinary(precedence + 1);
-      left = { type: 'binary', operator, left, right };
+      const start = getExpressionSpan(left)?.start ?? token.start;
+      const end = getExpressionSpan(right)?.end ?? token.end;
+      const binary = locateNode({ type: 'binary', operator, left, right }, start, end);
+      OPERATOR_SPANS.set(binary, { start: token.start, end: token.end });
+      left = binary;
     }
 
     return left;
@@ -346,11 +373,18 @@ class Parser {
     const token = this.current();
     if (token.type === 'operator' && (token.value === '!' || token.value === '-')) {
       this.consume();
-      return {
-        type: 'unary',
-        operator: token.value as UnaryOperator,
-        operand: this.parseUnary(),
-      };
+      const operand = this.parseUnary();
+      const node = locateNode(
+        {
+          type: 'unary',
+          operator: token.value as UnaryOperator,
+          operand,
+        },
+        token.start,
+        getExpressionSpan(operand)?.end ?? token.end,
+      );
+      OPERATOR_SPANS.set(node, { start: token.start, end: token.end });
+      return node;
     }
     return this.parsePrimary();
   }
@@ -363,13 +397,17 @@ class Parser {
       if (!Number.isFinite(value)) {
         this.fail(`Invalid number "${token.value}".`, token);
       }
-      return { type: 'literal', value };
+      return locateNode({ type: 'literal', value }, token.start, token.end);
     }
 
     if (token.type === 'string') {
       this.consume();
       try {
-        return { type: 'literal', value: decodeString(token.value) };
+        return locateNode(
+          { type: 'literal', value: decodeString(token.value) },
+          token.start,
+          token.end,
+        );
       } catch {
         this.fail('Invalid string escape sequence.', token);
       }
@@ -378,13 +416,13 @@ class Parser {
     if (token.type === 'identifier') {
       this.consume();
       if (token.value === 'true') {
-        return { type: 'literal', value: true };
+        return locateNode({ type: 'literal', value: true }, token.start, token.end);
       }
       if (token.value === 'false') {
-        return { type: 'literal', value: false };
+        return locateNode({ type: 'literal', value: false }, token.start, token.end);
       }
       if (token.value === 'null') {
-        return { type: 'literal', value: null };
+        return locateNode({ type: 'literal', value: null }, token.start, token.end);
       }
       if (this.current().type === 'operator' && this.current().value === '(') {
         if (!FUNCTIONS.has(token.value as ExpressionFunction)) {
@@ -408,20 +446,24 @@ class Parser {
         if (!(this.current().type === 'operator' && this.current().value === ')')) {
           this.fail('Expected ")" to close the function call.');
         }
-        this.consume();
-        return { type: 'call', name: token.value as ExpressionFunction, args };
+        const close = this.consume();
+        return locateNode(
+          { type: 'call', name: token.value as ExpressionFunction, args },
+          token.start,
+          close.end,
+        );
       }
-      return { type: 'variable', name: token.value };
+      return locateNode({ type: 'variable', name: token.value }, token.start, token.end);
     }
 
     if (token.type === 'operator' && token.value === '(') {
-      this.consume();
+      const open = this.consume();
       const node = this.parseBinary(1);
       if (!(this.current().type === 'operator' && this.current().value === ')')) {
         this.fail('Expected ")" to close the expression.');
       }
-      this.consume();
-      return node;
+      const close = this.consume();
+      return locateNode(node, open.start, close.end);
     }
 
     if (token.type === 'eof') {

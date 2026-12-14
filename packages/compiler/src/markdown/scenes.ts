@@ -10,6 +10,7 @@ import {
 } from '@crumb/core';
 
 import { validateStoryConfig } from '../config';
+import { inferVariableTypes, type VariableTypes } from '../expressions/types';
 import { parseFrontmatter } from '../frontmatter';
 import { compileChoiceGroup } from './choices';
 import { compileParagraph } from './dialogue';
@@ -37,6 +38,8 @@ export interface MarkdownScene {
 
 export interface ExtractScenesOptions {
   characters?: Readonly<Record<string, CharacterDef>>;
+  /** Variable types used to type-check conditions and `::set` expressions. */
+  variables?: VariableTypes;
 }
 
 export type SceneCharacters = Readonly<Record<string, CharacterDef>>;
@@ -46,6 +49,14 @@ function charactersFrom(options: ExtractScenesOptions | SceneCharacters): SceneC
     return (options as ExtractScenesOptions).characters ?? {};
   }
   return options as SceneCharacters;
+}
+
+function variablesFrom(options: ExtractScenesOptions | SceneCharacters): VariableTypes | undefined {
+  const candidate = (options as ExtractScenesOptions).variables;
+  if (candidate === undefined) {
+    return undefined;
+  }
+  return Object.values(candidate).every((type) => typeof type === 'string') ? candidate : undefined;
 }
 
 export interface SceneExtraction {
@@ -82,6 +93,7 @@ function compileSequence(
   blocks: readonly MarkdownBlock[],
   start: number,
   characters: SceneCharacters,
+  variables: VariableTypes | undefined,
   stops: ReadonlySet<'else' | 'endif'>,
 ): SequenceCompilation {
   const commands: Command[] = [];
@@ -108,15 +120,26 @@ function compileSequence(
       if (conditionText.length === 0) {
         diagnostics.push(structureError(block, '::if requires a condition expression.'));
       } else {
-        const compiled = compileCondition(conditionText, {
-          source: block.source,
-          column: block.column + expressionOffset(block, conditionText),
-        });
+        const compiled = compileCondition(
+          conditionText,
+          {
+            source: block.source,
+            column: block.column + expressionOffset(block, conditionText),
+          },
+          0,
+          variables,
+        );
         diagnostics.push(...compiled.diagnostics);
         condition = compiled.node;
       }
 
-      const consequent = compileSequence(blocks, index + 1, characters, new Set(['else', 'endif']));
+      const consequent = compileSequence(
+        blocks,
+        index + 1,
+        characters,
+        variables,
+        new Set(['else', 'endif']),
+      );
       diagnostics.push(...consequent.diagnostics);
       let alternate: Command[] | undefined;
       let next = consequent.next;
@@ -126,6 +149,7 @@ function compileSequence(
           blocks,
           consequent.next + 1,
           characters,
+          variables,
           new Set(['endif']),
         );
         diagnostics.push(...alternative.diagnostics);
@@ -157,7 +181,7 @@ function compileSequence(
     }
 
     if (block.type === 'directive') {
-      const compiled = compileDirective(block);
+      const compiled = compileDirective(block, variables);
       if (compiled.command !== undefined) {
         commands.push(compiled.command);
       }
@@ -168,8 +192,9 @@ function compileSequence(
 
     if (block.type === 'list') {
       const compiled = compileChoiceGroup(block, {
+        ...(variables === undefined ? {} : { variables }),
         compileEffects: (nested) => {
-          const result = compileSequence(nested, 0, characters, new Set());
+          const result = compileSequence(nested, 0, characters, variables, new Set());
           return { commands: result.commands, diagnostics: result.diagnostics };
         },
       });
@@ -204,6 +229,7 @@ export function extractScenes(
   context: ExtractScenesOptions | SceneCharacters = {},
 ): SceneExtraction {
   const characters = charactersFrom(context);
+  const variables = variablesFrom(context);
   const scenes: Record<string, Command[]> = {};
   const sceneList: MarkdownScene[] = [];
   const diagnostics: Diagnostic[] = [];
@@ -273,7 +299,7 @@ export function extractScenes(
   }
 
   for (const scene of sceneList) {
-    const compiled = compileSequence(scene.blocks, 0, characters, new Set());
+    const compiled = compileSequence(scene.blocks, 0, characters, variables, new Set());
     scene.commands.push(...compiled.commands);
     diagnostics.push(...compiled.diagnostics);
   }
@@ -316,6 +342,7 @@ export function compileMarkdown(
   });
   const extraction = extractScenes(document, {
     characters: validation.config.characters ?? {},
+    variables: inferVariableTypes(validation.config.vars ?? {}),
   });
   const diagnostics: Diagnostic[] = [
     ...frontmatter.diagnostics,

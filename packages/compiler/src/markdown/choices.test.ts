@@ -11,9 +11,9 @@ const FRONTMATTER = `---
 id: test-story
 title: Test Story
 start: start
+vars: { trust: 1, hasKey: false }
 characters:
-  mara:
-    name: Mara
+  mara: { name: Mara }
 ---
 `;
 
@@ -307,5 +307,41 @@ describe('golden lighthouse Markdown fixture', () => {
 
     expect(result.diagnostics).toEqual([]);
     expect(withoutSources(result.scenes)).toEqual(expectedCommands.scenes);
+  });
+});
+
+describe('Markdown expression diagnostics', () => {
+  it('reports undefined variables in conditions and set values at the exact token', () => {
+    const result = compile(
+      ['## start', '- [Go](next) if trsut > 0', '::set trust = trsut + 1'].join('\n'),
+    );
+
+    expect(codes(result)).toEqual(['CRB003', 'CRB003']);
+    expect(result.diagnostics[0]).toMatchObject({
+      file: FILE,
+      line: 10,
+      column: 17,
+      length: 5,
+      suggestion: 'Did you mean "trust"?',
+    });
+    expect(result.diagnostics[1]).toMatchObject({
+      file: FILE,
+      line: 11,
+      column: 15,
+      length: 5,
+      suggestion: 'Did you mean "trust"?',
+    });
+  });
+
+  it('reports condition type errors at the operator', () => {
+    const result = compile('## start\n::if trust + "x" > 0\n::endif\n');
+
+    expect(codes(result)).toEqual(['CRB004']);
+    expect(result.diagnostics[0]).toMatchObject({
+      file: FILE,
+      line: 10,
+      column: 12,
+      length: 1,
+    });
   });
 });

@@ -1,5 +1,6 @@
 import type { ChoiceCommand, ChoiceOption, Command, Diagnostic } from '@crumb/core';
 
+import type { VariableTypes } from '../expressions/types';
 import { compileCondition } from './directives';
 import type { MarkdownBlock, MarkdownList, MarkdownListItem } from './parse';
 
@@ -12,6 +13,8 @@ export interface ParsedChoiceItem {
 }
 
 export interface ChoiceCompilationOptions {
+  /** Variable types used to type-check `if` conditions. */
+  variables?: VariableTypes;
   /** Compile the indented directives that run after a choice is selected. */
   compileEffects: (blocks: readonly MarkdownBlock[]) => {
     commands: Command[];
@@ -78,10 +81,15 @@ export function compileChoiceGroup(
     if (parsed.condition !== undefined) {
       const ifIndex = item.raw.indexOf(' if ');
       const offset = ifIndex < 0 ? 0 : ifIndex + 4;
-      const compiled = compileCondition(parsed.condition, {
-        source: item.source,
-        column: item.column + offset,
-      });
+      const compiled = compileCondition(
+        parsed.condition,
+        {
+          source: item.source,
+          column: item.column + offset,
+        },
+        0,
+        options.variables,
+      );
       diagnostics.push(...compiled.diagnostics);
       if (compiled.node === undefined) {
         continue;
