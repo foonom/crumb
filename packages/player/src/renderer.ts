@@ -12,6 +12,7 @@ import { createStage } from './stage/stage';
 import { createBacklog } from './ui/backlog';
 import { createChoices } from './ui/choices';
 import { createDialogue } from './ui/dialogue';
+import { createFocusTrap } from './ui/focus-trap';
 
 export interface RendererHandlers {
   onAdvance(): void;
@@ -27,6 +28,7 @@ export interface RendererOptions extends RendererHandlers {
   rewindEnabled?: boolean;
   /** Called when narration/dialogue has fully revealed. */
   onRevealComplete?: () => void;
+  onMenu?: () => void;
 }
 
 /**
@@ -93,6 +95,7 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
 
   const backlogView = createBacklog({
     rewindEnabled: options.rewindEnabled ?? false,
+    onClose: closeBacklog,
     ...(options.onRewind === undefined ? {} : { onRewind: options.onRewind }),
   });
   const backlog = backlogView.element;
@@ -109,9 +112,33 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   modal.hidden = true;
   const modalBody = element('div', 'crumb-modal-body');
   modal.append(modalBody);
+  const modalTrap = createFocusTrap(modalBody);
+
+  function modalKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || modal.hidden) {
+      return;
+    }
+    event.preventDefault();
+    closeModal();
+  }
+
+  modal.addEventListener('keydown', modalKeydown);
+
+  const menuButton = element('button', 'crumb-button crumb-menu-button');
+  menuButton.type = 'button';
+  menuButton.dataset.crumbMenuButton = 'true';
+  menuButton.setAttribute('aria-label', 'Open menu');
+  menuButton.setAttribute('aria-haspopup', 'dialog');
+  menuButton.textContent = 'Menu';
+  menuButton.hidden = options.onMenu === undefined;
+
+  function openMenu(): void {
+    options.onMenu?.();
+  }
+  menuButton.addEventListener('click', openMenu);
 
   content.append(backlog, dialogue, choices, advance);
-  root.append(stage, content, modal);
+  root.append(stage, content, modal, menuButton);
   mount.append(root);
   mount.dataset.crumbMounted = 'true';
 
@@ -185,9 +212,11 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
   function openModal(modalContent: HTMLElement): void {
     modalBody.replaceChildren(modalContent);
     modal.hidden = false;
+    modalTrap.activate();
   }
 
   function closeModal(): void {
+    modalTrap.deactivate();
     modal.hidden = true;
     modalBody.replaceChildren();
   }
@@ -207,6 +236,8 @@ export function createDomRenderer(options: RendererOptions): PlayerRenderer {
     }
     destroyed = true;
     advance.removeEventListener('click', advanceClick);
+    menuButton.removeEventListener('click', openMenu);
+    modal.removeEventListener('keydown', modalKeydown);
     dialogueView.destroy();
     choicesView.destroy();
     stageView.destroy();

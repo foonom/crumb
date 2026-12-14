@@ -10,6 +10,7 @@ The ready-to-run workflow files therefore live in this directory:
 | Recipe | Install as |
 |---|---|
 | `ci.yml` | `.github/workflows/ci.yml` |
+| `e2e.yml` | `.github/workflows/e2e.yml` |
 | `spike-android.yml` | `.github/workflows/spike-android.yml` |
 | `spike-desktop.yml` | `.github/workflows/spike-desktop.yml` |
 

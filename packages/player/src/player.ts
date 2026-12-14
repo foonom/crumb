@@ -19,8 +19,9 @@ import { type AudioManager, type AudioManagerOptions, createAudioManager } from 
 import { type AdvanceMode, createAutoAdvance } from './auto';
 import { createDomRenderer, type PlayerRenderer } from './renderer';
 import { createSettingsManager, type SettingsManager, type SettingsStore } from './settings';
+import { createMenu } from './ui/menu';
 import { createRewindDialog } from './ui/rewind-dialog';
-import { AUTOSAVE_SLOT_ID } from './ui/save-menu';
+import { AUTOSAVE_SLOT_ID, createSaveMenu } from './ui/save-menu';
 
 export interface PlayerOptions {
   story: StoryDefinition;
@@ -145,7 +146,44 @@ export function createPlayer(options: PlayerOptions): Player {
     onRevealComplete: () => {
       auto.revealComplete();
     },
+    onMenu: () => {
+      menu.openMenu();
+    },
   });
+
+  const saveMenu = createSaveMenu({
+    store: saveStore,
+    serialize: () => session.serialize(),
+    onLoad(data) {
+      load(data);
+      renderer.closeModal();
+    },
+    onClose() {
+      renderer.closeModal();
+    },
+  });
+
+  const menu = createMenu({
+    label: 'Menu',
+    actions: [
+      {
+        id: 'save',
+        label: 'Save / Load',
+        onSelect() {
+          renderer.openModal(saveMenu.element);
+          void saveMenu.refresh();
+        },
+      },
+      {
+        id: 'backlog',
+        label: 'Backlog',
+        onSelect() {
+          renderer.openBacklog();
+        },
+      },
+    ],
+  });
+  renderer.element.append(menu.element);
 
   function applyAutoMode(): void {
     const current = settings.settings;
@@ -157,6 +195,7 @@ export function createPlayer(options: PlayerOptions): Player {
     const current = settings.settings;
     audio.updateSettings(current);
     renderer.setTextSpeed(current.skipRead ? 'instant' : current.textSpeed);
+    renderer.element.style.setProperty('--crumb-text-scale', String(current.textScale));
     applyAutoMode();
   }
 
@@ -243,6 +282,8 @@ export function createPlayer(options: PlayerOptions): Player {
     root.removeEventListener('pointerdown', unlockAudio);
     root.removeEventListener('keydown', unlockAudio);
     auto.destroy();
+    menu.destroy();
+    saveMenu.destroy();
     renderer.destroy();
     if (ownsAudio) {
       audio.destroy();
@@ -310,6 +351,8 @@ export function createPlayer(options: PlayerOptions): Player {
     root.removeEventListener('pointerdown', unlockAudio);
     root.removeEventListener('keydown', unlockAudio);
     auto.destroy();
+    menu.destroy();
+    saveMenu.destroy();
     renderer.destroy();
     if (ownsAudio) {
       audio.destroy();

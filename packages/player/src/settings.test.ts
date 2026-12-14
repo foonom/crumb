@@ -17,6 +17,7 @@ describe('settings', () => {
         musicVolume: -1,
         sfxVolume: Number.NaN,
         autoDelayMs: 10,
+        textScale: 9,
         textSpeed: 'instant',
       }),
     ).toMatchObject({
@@ -24,6 +25,7 @@ describe('settings', () => {
       musicVolume: 0,
       sfxVolume: DEFAULT_SETTINGS.sfxVolume,
       autoDelayMs: 250,
+      textScale: 1.5,
       textSpeed: 'instant',
     });
   });

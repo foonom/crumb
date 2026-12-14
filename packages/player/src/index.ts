@@ -9,6 +9,8 @@ export * from './stage/transitions';
 export * from './ui/backlog';
 export * from './ui/choices';
 export * from './ui/dialogue';
+export * from './ui/focus-trap';
+export * from './ui/menu';
 export * from './ui/rewind-dialog';
 export * from './ui/save-menu';
 export * from './ui/text-reveal';

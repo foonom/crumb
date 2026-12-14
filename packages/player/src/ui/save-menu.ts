@@ -136,11 +136,17 @@ export function createSaveMenu(options: SaveMenuOptions): SaveMenu {
     return `Slot ${id.replace('slot-', '')}`;
   }
 
-  function actionButton(label: string, action: string, disabled: boolean): HTMLButtonElement {
+  function actionButton(
+    id: string,
+    label: string,
+    action: string,
+    disabled: boolean,
+  ): HTMLButtonElement {
     const button = element('button', 'crumb-button crumb-save-action');
     button.type = 'button';
     button.textContent = label;
     button.dataset.crumbSaveAction = action;
+    button.setAttribute('aria-label', `${label} ${slotName(id)}`);
     button.disabled = disabled;
     return button;
   }
@@ -169,12 +175,12 @@ export function createSaveMenu(options: SaveMenuOptions): SaveMenu {
 
     const actions = element('div', 'crumb-save-slot-actions');
     if (!isAutosave) {
-      actions.append(actionButton('Save', 'save', false));
+      actions.append(actionButton(id, 'Save', 'save', false));
     }
-    actions.append(actionButton('Load', 'load', info === undefined));
-    actions.append(actionButton('Export', 'export', info === undefined));
+    actions.append(actionButton(id, 'Load', 'load', info === undefined));
+    actions.append(actionButton(id, 'Export', 'export', info === undefined));
     if (!isAutosave) {
-      actions.append(actionButton('Delete', 'delete', info === undefined));
+      actions.append(actionButton(id, 'Delete', 'delete', info === undefined));
     }
 
     item.append(details, actions);

@@ -13,6 +13,8 @@ export interface PlayerSettings extends AudioSettings {
   autoAdvance: boolean;
   autoDelayMs: number;
   skipRead: boolean;
+  /** Multiplier for player text size (0.85–1.5). */
+  textScale: number;
 }
 
 export type SettingsPatch = Partial<PlayerSettings>;
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: PlayerSettings = Object.freeze({
   autoAdvance: false,
   autoDelayMs: 1500,
   skipRead: false,
+  textScale: 1,
 });
 
 /** Alias kept for callers that prefer an explicit player prefix. */
@@ -34,6 +37,8 @@ export const DEFAULT_PLAYER_SETTINGS = DEFAULT_SETTINGS;
 const TEXT_SPEEDS: readonly TextSpeed[] = ['slow', 'normal', 'fast', 'instant'];
 const MIN_AUTO_DELAY_MS = 250;
 const MAX_AUTO_DELAY_MS = 15_000;
+const MIN_TEXT_SCALE = 0.85;
+const MAX_TEXT_SCALE = 1.5;
 
 export interface SettingsStore {
   load(): SettingsPatch | null;
@@ -70,6 +75,10 @@ export function normalizeSettings(
     typeof source.autoDelayMs === 'number' && Number.isFinite(source.autoDelayMs)
       ? Math.round(clamp(source.autoDelayMs, MIN_AUTO_DELAY_MS, MAX_AUTO_DELAY_MS))
       : base.autoDelayMs;
+  const textScale =
+    typeof source.textScale === 'number' && Number.isFinite(source.textScale)
+      ? clamp(source.textScale, MIN_TEXT_SCALE, MAX_TEXT_SCALE)
+      : base.textScale;
 
   return {
     masterVolume: volume(source.masterVolume, base.masterVolume),
@@ -80,6 +89,7 @@ export function normalizeSettings(
     autoAdvance: typeof source.autoAdvance === 'boolean' ? source.autoAdvance : base.autoAdvance,
     autoDelayMs: autoDelay,
     skipRead: typeof source.skipRead === 'boolean' ? source.skipRead : base.skipRead,
+    textScale,
   };
 }
 

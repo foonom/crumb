@@ -55,6 +55,9 @@ describe('save menu', () => {
     expect(store.snapshot()[saveSlotId(1)]).toBeDefined();
     const slotOne = menu.element.querySelector(`[data-crumb-slot-id="${saveSlotId(1)}"]`);
     expect(slotOne?.getAttribute('data-empty')).toBe('false');
+    expect(
+      slotOne?.querySelector('[data-crumb-save-action="load"]')?.getAttribute('aria-label'),
+    ).toBe('Load Slot 1');
 
     expect(await menu.load(saveSlotId(1))).toBe(true);
     expect(onLoad).toHaveBeenCalledWith(expect.objectContaining({ formatVersion: 1 }));

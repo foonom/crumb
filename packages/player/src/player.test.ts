@@ -394,3 +394,63 @@ describe('player rewind UI', () => {
     player.unmount();
   });
 });
+
+describe('player menu and accessibility', () => {
+  it('opens the menu, save menu, and backlog from the player surface', async () => {
+    const { mount } = setup();
+    const menuButton = mount.querySelector<HTMLButtonElement>('[data-crumb-menu-button]');
+    expect(menuButton).not.toBeNull();
+    expect(menuButton?.hidden).toBe(false);
+    menuButton?.focus();
+    menuButton?.click();
+
+    const menu = mount.querySelector<HTMLElement>('[data-crumb-menu]');
+    expect(menu?.hidden).toBe(false);
+    expect(document.activeElement?.textContent).toBe('Save / Load');
+
+    mount.querySelector<HTMLButtonElement>('[data-crumb-menu-action="save"]')?.click();
+    expect(menu?.hidden).toBe(true);
+    expect(mount.querySelector('[data-crumb-save-menu]')).not.toBeNull();
+    expect(mount.querySelector('[data-crumb-modal]')?.hasAttribute('hidden')).toBe(false);
+
+    mount.querySelector<HTMLButtonElement>('.crumb-save-menu-close')?.click();
+    expect(mount.querySelector('[data-crumb-modal]')?.hasAttribute('hidden')).toBe(true);
+
+    menuButton?.click();
+    mount.querySelector<HTMLButtonElement>('[data-crumb-menu-action="backlog"]')?.click();
+    expect(mount.querySelector('[data-crumb-backlog]')?.hasAttribute('hidden')).toBe(false);
+    mount.querySelector<HTMLButtonElement>('.crumb-backlog-close')?.click();
+    expect(mount.querySelector('[data-crumb-backlog]')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('applies text scale as a CSS variable', () => {
+    const { mount, player } = setup();
+    player.settings.update({ textScale: 1.25 });
+    expect(
+      mount
+        .querySelector<HTMLElement>('[data-crumb-root]')
+        ?.style.getPropertyValue('--crumb-text-scale'),
+    ).toBe('1.25');
+  });
+});
+
+describe('modal focus trap', () => {
+  it('cycles focus inside the renderer modal', () => {
+    const { player } = setup();
+    const content = document.createElement('div');
+    const first = document.createElement('button');
+    first.textContent = 'First';
+    const last = document.createElement('button');
+    last.textContent = 'Last';
+    content.append(first, last);
+    player.renderer.openModal(content);
+
+    expect(document.activeElement).toBe(first);
+    last.focus();
+    last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    expect(document.activeElement).toBe(first);
+
+    player.renderer.closeModal();
+    expect(document.activeElement).not.toBe(first);
+  });
+});

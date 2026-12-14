@@ -3,6 +3,7 @@ import type { BacklogEntry } from '@crumb/core';
 export interface BacklogOptions {
   rewindEnabled?: boolean;
   onRewind?: (timelineId: number) => void;
+  onClose?(): void;
 }
 
 export interface BacklogView {
@@ -31,8 +32,17 @@ export function createBacklog(options: BacklogOptions = {}): BacklogView {
   section.dataset.crumbBacklog = 'true';
   section.setAttribute('aria-label', 'Backlog');
 
-  const heading = element('h2', 'crumb-backlog-heading');
-  heading.textContent = 'Backlog';
+  const heading = element('div', 'crumb-backlog-header');
+  const title = element('h2', 'crumb-backlog-heading');
+  title.textContent = 'Backlog';
+  heading.append(title);
+  if (options.onClose) {
+    const close = element('button', 'crumb-button crumb-backlog-close');
+    close.type = 'button';
+    close.textContent = 'Close';
+    close.addEventListener('click', () => options.onClose?.());
+    heading.append(close);
+  }
 
   const list = element('ol', 'crumb-backlog-list');
   list.dataset.crumbBacklogList = 'true';
