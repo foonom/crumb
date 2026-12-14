@@ -3,6 +3,7 @@ import {
   type Command,
   type Diagnostic,
   defineStory,
+  type ExpressionNode,
   type SourceLocation,
   type StoryConfig,
   type StoryDefinition,
@@ -10,8 +11,15 @@ import {
 
 import { validateStoryConfig } from '../config';
 import { parseFrontmatter } from '../frontmatter';
+import { compileChoiceGroup } from './choices';
 import { compileParagraph } from './dialogue';
-import { type MarkdownBlock, type MarkdownDocument, parseMarkdown } from './parse';
+import { compileCondition, compileDirective } from './directives';
+import {
+  type MarkdownBlock,
+  type MarkdownDirective,
+  type MarkdownDocument,
+  parseMarkdown,
+} from './parse';
 
 export interface MarkdownScene {
   id: string;
@@ -46,11 +54,147 @@ export interface SceneExtraction {
   diagnostics: Diagnostic[];
 }
 
+interface SequenceCompilation {
+  commands: Command[];
+  diagnostics: Diagnostic[];
+  next: number;
+  stopped?: 'else' | 'endif';
+}
+
+function structureError(block: MarkdownBlock, message: string): Diagnostic {
+  return {
+    severity: 'error',
+    code: 'CRB008',
+    message,
+    file: block.source.file,
+    line: block.source.line,
+    column: block.column,
+    length: Math.max(1, block.raw.trim().length),
+  };
+}
+
+function expressionOffset(directive: MarkdownDirective, text: string): number {
+  const index = directive.raw.indexOf(text);
+  return Math.max(index, 0);
+}
+
+function compileSequence(
+  blocks: readonly MarkdownBlock[],
+  start: number,
+  characters: SceneCharacters,
+  stops: ReadonlySet<'else' | 'endif'>,
+): SequenceCompilation {
+  const commands: Command[] = [];
+  const diagnostics: Diagnostic[] = [];
+  let index = start;
+
+  while (index < blocks.length) {
+    const block = blocks[index] as MarkdownBlock;
+
+    if (block.type === 'directive' && (block.name === 'else' || block.name === 'endif')) {
+      if (stops.has(block.name)) {
+        return { commands, diagnostics, next: index, stopped: block.name };
+      }
+      diagnostics.push(
+        structureError(block, `Unexpected ::${block.name} without a matching ::if.`),
+      );
+      index += 1;
+      continue;
+    }
+
+    if (block.type === 'directive' && block.name === 'if') {
+      const conditionText = block.argument.trim();
+      let condition: ExpressionNode | undefined;
+      if (conditionText.length === 0) {
+        diagnostics.push(structureError(block, '::if requires a condition expression.'));
+      } else {
+        const compiled = compileCondition(conditionText, {
+          source: block.source,
+          column: block.column + expressionOffset(block, conditionText),
+        });
+        diagnostics.push(...compiled.diagnostics);
+        condition = compiled.node;
+      }
+
+      const consequent = compileSequence(blocks, index + 1, characters, new Set(['else', 'endif']));
+      diagnostics.push(...consequent.diagnostics);
+      let alternate: Command[] | undefined;
+      let next = consequent.next;
+
+      if (consequent.stopped === 'else') {
+        const alternative = compileSequence(
+          blocks,
+          consequent.next + 1,
+          characters,
+          new Set(['endif']),
+        );
+        diagnostics.push(...alternative.diagnostics);
+        alternate = alternative.commands;
+        if (alternative.stopped === 'endif') {
+          next = alternative.next + 1;
+        } else {
+          diagnostics.push(structureError(block, '::if is missing a matching ::endif.'));
+          next = alternative.next;
+        }
+      } else if (consequent.stopped === 'endif') {
+        next = consequent.next + 1;
+      } else {
+        diagnostics.push(structureError(block, '::if is missing a matching ::endif.'));
+        next = consequent.next;
+      }
+
+      if (condition !== undefined) {
+        commands.push({
+          type: 'if',
+          condition,
+          consequent: consequent.commands,
+          ...(alternate === undefined ? {} : { alternate }),
+          source: block.source,
+        });
+      }
+      index = next;
+      continue;
+    }
+
+    if (block.type === 'directive') {
+      const compiled = compileDirective(block);
+      if (compiled.command !== undefined) {
+        commands.push(compiled.command);
+      }
+      diagnostics.push(...compiled.diagnostics);
+      index += 1;
+      continue;
+    }
+
+    if (block.type === 'list') {
+      const compiled = compileChoiceGroup(block, {
+        compileEffects: (nested) => {
+          const result = compileSequence(nested, 0, characters, new Set());
+          return { commands: result.commands, diagnostics: result.diagnostics };
+        },
+      });
+      if (compiled.command !== undefined) {
+        commands.push(compiled.command);
+      }
+      diagnostics.push(...compiled.diagnostics);
+      index += 1;
+      continue;
+    }
+
+    if (block.type === 'paragraph') {
+      const compiled = compileParagraph(block, { characters });
+      commands.push(...compiled.commands);
+      diagnostics.push(...compiled.diagnostics);
+    }
+
+    index += 1;
+  }
+
+  return { commands, diagnostics, next: blocks.length };
+}
+
 /**
- * Split a parsed document into `##` scenes and compile prose commands.
- *
- * Choices, conditions, and directives are retained on `MarkdownScene.blocks`
- * for the later compiler passes; this pass is deliberately prose-only.
+ * Split a parsed document into `##` scenes and compile their commands.
  *
  * The second argument accepts either `{ characters }` or a character map
  * directly, since both shapes are convenient for callers.
@@ -126,11 +270,12 @@ export function extractScenes(
     }
 
     current.blocks.push(block);
-    if (block.type === 'paragraph') {
-      const compiled = compileParagraph(block, { characters });
-      current.commands.push(...compiled.commands);
-      diagnostics.push(...compiled.diagnostics);
-    }
+  }
+
+  for (const scene of sceneList) {
+    const compiled = compileSequence(scene.blocks, 0, characters, new Set());
+    scene.commands.push(...compiled.commands);
+    diagnostics.push(...compiled.diagnostics);
   }
 
   return { scenes, sceneList, diagnostics };

@@ -7,8 +7,8 @@ Update this file at the end of every task, before committing.
 ## Current position
 
 - **Milestone:** M3 — Markdown compiler
-- **Task:** 3.2 — Markdown scene and prose extraction (complete)
-- **Next:** 3.3 Choices, conditions, and directives
+- **Task:** 3.3 — Choices, conditions, and directives (complete)
+- **Next:** 3.4 Expression parser, evaluator, and type checks
 
 ## Status legend
 
@@ -51,7 +51,7 @@ Update this file at the end of every task, before committing.
 
 - [x] **3.1 YAML frontmatter and story config**
 - [x] **3.2 Markdown scene and prose extraction**
-- [ ] **3.3 Choices, conditions, and directives**
+- [x] **3.3 Choices, conditions, and directives**
 - [ ] **3.4 Expression parser, evaluator, and type checks**
 - [ ] **3.5 Source maps, diagnostics, and structural lint**
 - [ ] **3.6 Vite plugin and hot reload**
@@ -103,6 +103,7 @@ Update this file at the end of every task, before committing.
 | 2026-12-14 | 2.8 | Playable `examples/lighthouse-js` slice with two branches, trust/key/lantern variables, conditional choices, resolved SVG/WAV assets, localStorage saves, and a lantern custom component. Added DOM component mounting, asset resolution hooks, transcript coverage, multi-web-server Playwright play/rewind/save/reload/load flow, audio-unlock and axe checks at phone and desktop sizes. |
 | 2026-12-14 | 3.1 | YAML 1.2 frontmatter extraction with BOM/CRLF handling, body line offsets, path locations, and a strict subset (no anchors, aliases, merge keys, block scalars, custom tags, duplicate keys, or multiple documents); schema validation with defaults, suggestions, JSON-compatible variables, project-relative extensions, `CRB010`/`CRB009` positions, and golden fixture coverage. |
 | 2026-12-14 | 3.2 | Line-oriented Markdown subset parser with heading/paragraph/list/directive/rule blocks, comment and CRLF handling, exact body line offsets, slug and `{#id}` scene IDs, prose narration/dialogue compilation, display-name speaker resolution with `CRB013` warnings, duplicate-scene `CRB002` errors, and golden fixture location coverage. |
+| 2026-12-14 | 3.3 | Choice groups with conditions and per-choice effects, nested `::if`/`::else`/`::endif` lowering, every v0.1 directive mapped to JS helper command shapes, JSON-literal versus expression `::set` values, structural `CRB008` diagnostics, a Pratt expression parser for conditions, and golden `commands.json` equivalence. |
 
 ## Working agreements
 

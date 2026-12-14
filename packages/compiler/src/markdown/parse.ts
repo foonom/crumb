@@ -232,9 +232,14 @@ function parseParagraph(
   };
 }
 
-function parseDirective(line: string, file: string, sourceLine: number): MarkdownDirective {
+function parseDirective(
+  line: string,
+  file: string,
+  sourceLine: number,
+  baseColumn?: number,
+): MarkdownDirective {
   const match = DIRECTIVE.exec(line);
-  const indent = leadingSpaces(line);
+  const indent = baseColumn === undefined ? leadingSpaces(line) + 1 : baseColumn;
   if (!match) {
     return {
       type: 'directive',
@@ -242,7 +247,7 @@ function parseDirective(line: string, file: string, sourceLine: number): Markdow
       argument: line.trim().replace(/^::/, ''),
       invalid: true,
       line: sourceLine,
-      column: indent + 1,
+      column: indent,
       source: sourceAt(file, sourceLine),
       raw: line,
     };
@@ -252,7 +257,7 @@ function parseDirective(line: string, file: string, sourceLine: number): Markdow
     name: match[1] ?? '',
     argument: (match[2] ?? '').trim(),
     line: sourceLine,
-    column: indent + 1,
+    column: indent,
     source: sourceAt(file, sourceLine),
     raw: line,
   };
@@ -339,7 +344,7 @@ function parseList(
       const trimmed = continuation.trim();
       const continuationLine = lineOffset + index + 1;
       if (DIRECTIVE.test(trimmed) || DIRECTIVE_LIKE.test(trimmed)) {
-        blocks.push(parseDirective(trimmed, file, continuationLine));
+        blocks.push(parseDirective(trimmed, file, continuationLine, continuationIndent + 1));
       } else if (LIST_ITEM.test(trimmed)) {
         const nested = parseList([trimmed], 0, file, continuationLine - 1);
         blocks.push(nested.list);

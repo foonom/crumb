@@ -287,14 +287,11 @@ describe('compileMarkdown scenes', () => {
         source: { file, line: 31 },
       },
     ]);
-    expect(result.scenes.ask).toEqual([
-      {
-        type: 'say',
-        speaker: 'mara',
-        text: '"No one has come in years."',
-        source: { file, line: 61 },
-      },
-    ]);
+    expect(result.scenes.ask?.at(-1)).toEqual({
+      type: 'goto',
+      to: 'start',
+      source: { file, line: 63 },
+    });
   });
 
   it('handles BOM and CRLF input without shifting lines', () => {
@@ -308,12 +305,33 @@ describe('compileMarkdown scenes', () => {
     ]);
   });
 
-  it('does not turn list items or directives into narration in the prose pass', () => {
+  it('compiles lists and directives without turning them into narration', () => {
     const result = compile(
       ['## start', '- [Climb](stairs)', '  ::set trust += 1', '', '::goto stairs'].join('\n'),
     );
 
-    expect(result.scenes.start).toEqual([]);
+    expect(result.scenes.start).toEqual([
+      {
+        type: 'choice',
+        options: [
+          {
+            text: 'Climb',
+            to: 'stairs',
+            do: [
+              {
+                type: 'set',
+                name: 'trust',
+                op: '+=',
+                value: 1,
+                source: { file: FILE, line: 12 },
+              },
+            ],
+          },
+        ],
+        source: { file: FILE, line: 11 },
+      },
+      { type: 'goto', to: 'stairs', source: { file: FILE, line: 14 } },
+    ]);
   });
 
   it('exposes a normalized story alongside the scene list', () => {
